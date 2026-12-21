@@ -29,7 +29,7 @@ afterEach(() => {
 describe('Local / Offline Installation Files, README & Interactive Tutorial Guide', () => {
   it('validates Dockerfile, .dockerignore, nginx.conf, and GitHub Actions workflow', () => {
     const dockerfile = fs.readFileSync(path.join(ROOT, 'Dockerfile'), 'utf8');
-    expect(dockerfile).toContain('FROM node:20-alpine');
+    expect(dockerfile).toContain('FROM node:24-alpine');
     expect(dockerfile).toContain('package.json');
     expect(dockerfile).toContain('package-lock.json');
     expect(dockerfile).toContain('npm ci');
