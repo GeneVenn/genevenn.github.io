@@ -68,7 +68,7 @@ describe('GeneVenn 2.0 Local CLI (cli/dist/index.js)', () => {
       ['ERBB2', 1.3],
     ]);
     XLSX.utils.book_append_sheet(wb, ws, 'DEGs');
-    XLSX.writeFile(wb, xlsxFile);
+	fs.writeFileSync(xlsxFile, XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }));
 
     emptyFile = path.join(tmpDir, 'empty.txt');
     fs.writeFileSync(emptyFile, '   \n\n', 'utf8');
