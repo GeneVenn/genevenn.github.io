@@ -1,0 +1,42 @@
+{
+  "name": "genevenn",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port=3000 --host=0.0.0.0",
+    "build:web": "vite build",
+    "build:cli": "esbuild cli/src/index.ts --bundle --platform=node --format=esm --packages=external --banner:js=\"#!/usr/bin/env node\" --outfile=cli/dist/index.js && chmod +x cli/dist/index.js",
+    "build:mcp": "esbuild mcp/src/server.ts --bundle --platform=node --format=esm --packages=external --banner:js=\"#!/usr/bin/env node\" --outfile=mcp/dist/server.js && chmod +x mcp/dist/server.js",
+    "build": "npm run build:web && npm run build:cli && npm run build:mcp",
+    "preview": "vite preview",
+    "clean": "rm -rf dist cli/dist mcp/dist test-artifacts",
+    "lint": "tsc --noEmit && tsc -p cli/tsconfig.cli.json --noEmit && tsc -p mcp/tsconfig.mcp.json --noEmit",
+    "verify:all": "tsx scripts/verify-all.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "lucide-react": "^0.546.0",
+    "lz-string": "^1.5.0",
+    "papaparse": "^5.7.2",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "xlsx": "^0.18.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^22.14.0",
+    "@types/papaparse": "^5.5.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "esbuild": "^0.28.0",
+    "jsdom": "^31.3.0",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0",
+    "vitest": "^5.1.2"
+  }
+}

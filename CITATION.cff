@@ -1,0 +1,56 @@
+cff-version: 1.2.0
+title: "GeneVenn 2.0"
+message: "If you use GeneVenn 2.0 in your research, please cite both this software and the original 2007 Bioinformation publication."
+type: software
+version: "2.0.0"
+date-released: "2026-01-01"
+url: "https://genevenn.github.io/"
+repository-code: "https://github.com/genevenn/genevenn.github.io"
+license: CC0-1.0
+keywords:
+  - bioinformatics
+  - venn-diagram
+  - euler-diagram
+  - upset-plot
+  - gene-list-comparison
+  - set-overlap-statistics
+  - hypergeometric-test
+  - privacy-first
+authors:
+  - name: "GeneVenn 2.0 Contributors"
+preferred-citation:
+  type: article
+  title: "GeneVenn - A web application for comparing gene lists using Venn diagrams"
+  authors:
+    - family-names: "Pirooznia"
+      given-names: "Mehdi"
+    - family-names: "Nagarajan"
+      given-names: "Vijayaraj"
+    - family-names: "Deng"
+      given-names: "Youping"
+  journal: "Bioinformation"
+  volume: 1
+  issue: 10
+  start: 420
+  end: 422
+  year: 2007
+  month: 4
+  doi: "10.6026/97320630001420"
+references:
+  - type: article
+    title: "GeneVenn - A web application for comparing gene lists using Venn diagrams"
+    authors:
+      - family-names: "Pirooznia"
+        given-names: "Mehdi"
+      - family-names: "Nagarajan"
+        given-names: "Vijayaraj"
+      - family-names: "Deng"
+        given-names: "Youping"
+    journal: "Bioinformation"
+    volume: 1
+    issue: 10
+    start: 420
+    end: 422
+    year: 2007
+    month: 4
+    doi: "10.6026/97320630001420"

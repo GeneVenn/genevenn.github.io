@@ -1,0 +1,117 @@
+name: Test, Deploy GitHub Pages & Build Offline Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Type-check Web, CLI, and MCP TypeScript projects
+        run: |
+          npx tsc --noEmit
+          npx tsc -p cli/tsconfig.cli.json --noEmit
+          npx tsc -p mcp/tsconfig.mcp.json --noEmit
+
+      - name: Build static web app (dist/), CLI (cli/dist/), and MCP server (mcp/dist/)
+        run: |
+          npm run build:web
+          npm run build:cli
+          npm run build:mcp
+
+      - name: Verify dist/llms.txt exists and dist/ excludes CLI/MCP/test-artifacts
+        run: |
+          test -f dist/llms.txt
+          test ! -d dist/cli
+          test ! -d dist/mcp
+          test ! -d dist/test-artifacts
+
+      - name: Run full Vitest suite (core, parity, CLI, MCP, security, 508)
+        run: npx vitest run
+
+      - name: Configure GitHub Pages
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        uses: actions/configure-pages@v5
+
+      - name: Upload static web dist/ artifact only (excludes cli/, mcp/, test-artifacts/)
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Package offline dist zip for tagged releases
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          mkdir -p release-staging/genevenn2-dist
+          cp -r dist/. release-staging/genevenn2-dist/
+          (cd release-staging && zip -r ../genevenn2-dist.zip genevenn2-dist)
+
+      - name: Upload offline release archive artifact
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: genevenn2-dist-zip
+          path: genevenn2-dist.zip
+
+  deploy-pages:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  attach-release-zip:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download offline release archive
+        uses: actions/download-artifact@v4
+        with:
+          name: genevenn2-dist-zip
+
+      - name: Create or update GitHub Release with genevenn2-dist.zip
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" genevenn2-dist.zip --clobber
+          else
+            gh release create "$TAG_NAME" genevenn2-dist.zip \
+              --title "GeneVenn 2.0 ($TAG_NAME)" \
+              --notes "Offline static bundle for GeneVenn 2.0 (includes llms.txt). Unzip genevenn2-dist.zip and serve locally on 127.0.0.1 with Python (no Node.js, Docker, or admin rights required)."
+          fi

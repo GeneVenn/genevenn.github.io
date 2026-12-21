@@ -1,0 +1,10 @@
+{
+  "name": "@genevenn/cli",
+  "version": "2.0.0",
+  "description": "100% local, zero-network CLI for GeneVenn 2.0 gene set overlap analysis",
+  "type": "module",
+  "bin": {
+    "genevenn": "./dist/index.js"
+  },
+  "license": "GPL-3.0-or-later"
+}

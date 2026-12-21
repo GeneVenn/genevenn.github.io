@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+cli/node_modules/
+mcp/node_modules/
+
+# Build outputs & TypeScript caches
+dist/
+build/
+cli/dist/
+mcp/dist/
+*.tsbuildinfo
+
+# Verification artifacts, coverage & test reports
+test-artifacts/
+coverage/
+playwright-report/
+test-results/
+
+# Local environment & logs
+.env
+.env.*
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,163 @@
+# GeneVenn 2.0 — Machine-Readable Reference (`llms.txt`)
+
+> GeneVenn 2.0 is a client-side, zero-server bioinformatics tool for gene set overlap analysis.
+> Static web app: https://genevenn.github.io/
+> Source repository: https://github.com/genevenn/genevenn.github.io
+
+## Scope and Privacy Constraints
+- Pure set overlap analysis only: no Over-Representation Analysis (ORA), no pathway enrichment, no `.gmt` uploads, and no server-side pathway databases.
+- Local execution: parsing, identifier normalization, set algebra, log-space statistics, UPGMA clustering, SVG rendering, and exports run locally in the browser, CLI, or `stdio` MCP server.
+- Zero external network requests (`connect-src 'none'`), zero cookies, zero analytics, zero telemetry, and zero external font CDNs.
+- No hosted public REST API exists by design (zero hosting cost, no backend link rot, unpublished genomics data stays local).
+
+---
+
+## `#hash` Deep-Link Specification (`#gv2=...`)
+
+Scripts, notebooks, and LLMs can generate a browser deep link that loads sets directly in GeneVenn 2.0 without any server upload (browsers do not transmit URL fragments after `#`):
+
+- **Base URL:** `https://genevenn.github.io/`
+- **Fragment format:** `#gv2=<LZString.compressToEncodedURIComponent(JSON.stringify(payload))>`
+- **Practical URL length limit:** `<= 8,000` characters for `#gv2=...` (for larger inputs, export CSV/XLSX or use the local CLI/MCP server).
+
+### JSON Payload Schema (`v: 2`)
+```json
+{
+  "v": 2,
+  "vizMode": "venn",
+  "sets": [
+    { "name": "Set_A", "color": "#0072B2", "text": "TP53\nMYC\nEGFR" },
+    { "name": "Set_B", "color": "#E69F00", "text": "TP53\nKRAS\nEGFR" }
+  ],
+  "hygiene": {
+    "caseInsensitive": true,
+    "stripEnsemblVersion": true,
+    "trimQuotesWhitespace": true
+  },
+  "style": {
+    "title": "Gene Set Overlap Analysis",
+    "fontFamily": "sans",
+    "titleFontSize": 18,
+    "labelFontSize": 13,
+    "strokeWidth": 2,
+    "fillOpacity": 0.32,
+    "palette": "okabe-ito",
+    "usePatterns": false,
+    "showCounts": true,
+    "showPercentages": false,
+    "showSetTotals": true,
+    "showSetNames": true,
+    "background": "white"
+  },
+  "background": {
+    "mode": "size",
+    "universeSize": 20000
+  },
+  "database": "ncbi-gene",
+  "species": "human"
+}
+```
+
+### Field Defaults and Allowed Values
+- `v`: Required integer `2`.
+- `vizMode`: `"all" | "venn" | "euler" | "upset" | "heatmap"` (default `"venn"`; use `"upset"` for 5+ sets).
+- `sets`: Array of 2 to 8 objects `{ name: string, color?: "#RRGGBB", text: string }` (`text` separates genes by `\n`; Okabe-Ito defaults: `#0072B2`, `#E69F00`, `#009E73`, `#CC79A7`, `#D55E00`, `#56B4E9`, `#F0E442`, `#332288`).
+- `hygiene`: `{ caseInsensitive: true, stripEnsemblVersion: true, trimQuotesWhitespace: true }`.
+- `style.palette`: `"okabe-ito" | "nature" | "cell" | "viridis" | "pastel" | "grayscale"` (default `"okabe-ito"`).
+- `style.background`: `"white" | "transparent" | "dark"` (default `"white"`).
+- `background`: `{ mode: "size", universeSize: 20000 }` (custom background lists are omitted from URLs to stay compact).
+- `database`: `"ncbi-gene" | "ncbi-nucleotide" | "ensembl" | "uniprot" | "genecards" | "hgnc"`.
+- `species`: `"human" | "mouse" | "rat" | "drosophila" | "zebrafish" | "yeast"`.
+
+### Deep-Link Generator Examples
+
+#### JavaScript / Node.js (`lz-string`)
+```js
+import LZString from 'lz-string';
+
+const payload = {
+  v: 2,
+  vizMode: 'venn',
+  sets: [
+    { name: 'Breast_DEGs', color: '#0072B2', text: ['TP53', 'MYC', 'EGFR'].join('\n') },
+    { name: 'Lung_DEGs', color: '#E69F00', text: ['TP53', 'KRAS', 'EGFR'].join('\n') },
+  ],
+  hygiene: { caseInsensitive: true, stripEnsemblVersion: true, trimQuotesWhitespace: true },
+  style: {
+    title: 'DEG Overlap', fontFamily: 'sans', titleFontSize: 18, labelFontSize: 13,
+    strokeWidth: 2, fillOpacity: 0.32, palette: 'okabe-ito', usePatterns: false,
+    showCounts: true, showPercentages: false, showSetTotals: true, showSetNames: true,
+    background: 'white',
+  },
+  background: { mode: 'size', universeSize: 20000 },
+  database: 'ncbi-gene',
+  species: 'human',
+};
+const url = 'https://genevenn.github.io/#gv2=' + LZString.compressToEncodedURIComponent(JSON.stringify(payload));
+```
+
+#### Python (`pip install lzstring`)
+```python
+import json
+import lzstring
+
+payload = {
+    "v": 2,
+    "vizMode": "venn",
+    "sets": [
+        {"name": "Breast_DEGs", "color": "#0072B2", "text": "\n".join(["TP53", "MYC", "EGFR"])},
+        {"name": "Lung_DEGs", "color": "#E69F00", "text": "\n".join(["TP53", "KRAS", "EGFR"])},
+    ],
+    "hygiene": {"caseInsensitive": True, "stripEnsemblVersion": True, "trimQuotesWhitespace": True},
+    "style": {
+        "title": "DEG Overlap", "fontFamily": "sans", "titleFontSize": 18, "labelFontSize": 13,
+        "strokeWidth": 2, "fillOpacity": 0.32, "palette": "okabe-ito", "usePatterns": False,
+        "showCounts": True, "showPercentages": False, "showSetTotals": True, "showSetNames": True,
+        "background": "white",
+    },
+    "background": {"mode": "size", "universeSize": 20000},
+    "database": "ncbi-gene",
+    "species": "human",
+}
+lz = lzstring.LZString()
+url = "https://genevenn.github.io/#gv2=" + lz.compressToEncodedURIComponent(json.dumps(payload, separators=(",", ":")))
+```
+
+---
+
+## Statistical Formulas (Log-Space Precision)
+All factorials, binomial coefficients, and tail sums run in log-space (`Lanczos logGamma` + `logSumExp`) to prevent floating-point overflow at `N >= 50,000`:
+- **Jaccard Index:** `J(A, B) = |A ∩ B| / |A ∪ B|`
+- **Overlap (Szymkiewicz–Simpson) Coefficient:** `OC(A, B) = |A ∩ B| / min(|A|, |B|)`
+- **Expected Overlap:** `E = N * prod_i(|S_i| / N)` (pairwise: `E = |A| * |B| / N`)
+- **Fold Enrichment:** `FE = Observed / Expected`
+- **Pairwise Exact Hypergeometric / One-Sided Fisher Upper-Tail p-value:**
+  `P(X >= k) = sum_{x=k..min(|A|,|B|)} C(|A|, x) * C(N - |A|, |B| - x) / C(N, |B|)`
+- **Multi-Set Exact Intersection Test (3–8 sets):** SuperExactTest-style exact recursive log-space dynamic programming over successive intersection sizes (Wang et al., 2015); exclusive regions include complement set sizes `N - |S_j|`.
+- **Benjamini–Hochberg FDR:** `q_(i) = min_{j >= i}(min(1, p_(j) * m / j))`
+
+---
+
+## Local CLI Reference (`cli/dist/index.js`)
+Local command-line interface sharing the same TypeScript math engine:
+- `genevenn compare <file1> <file2> [file3 ...] [--names A,B,C] [--bg <N|file>] [--case-sensitive] [--strip-ensembl] [--format json|csv|tsv|summary] [--out <file>] [--pairwise-csv <file>] [--multiset-csv <file>] [--matrix-csv <file>] [--svg <file>] [--chart venn|euler|upset|heatmap] [--palette okabe-ito|nature|cell|viridis|pastel|grayscale] [--share-link]`
+- `genevenn region <file1> <file2> [...] (--expr "A&B" | --core | --union | --only A) [--mode exclusive|inclusive] [--format txt|json]`
+- `genevenn link <file1> <file2> [...] [--names ...]`
+- `genevenn cite [--format text|bibtex|cff]`
+- Supports `.txt`, `.csv`, `.tsv`, `.xlsx`. Rejects remote `http://` / `https://` URLs.
+
+---
+
+## Local `stdio` MCP Server (`mcp/dist/server.js`)
+Runs locally over `stdio` JSON-RPC for Claude Desktop, Cursor, Gemini CLI, and VS Code:
+1. `genevenn_compare_sets`: Compare 2–8 named sets (inline arrays/text or local file paths) with hygiene options and background `N`/list; returns KPIs, regions, pairwise stats, and multi-set exact stats.
+2. `genevenn_get_region_genes`: Return exact gene list and stats for `core`, `union`, `only`, or an intersection expression in `exclusive` or `inclusive` mode.
+3. `genevenn_render_svg`: Render an accessible standalone SVG (`venn`, `euler`, `upset`, `heatmap`) with Okabe-Ito defaults (`role="img"`, `<title>`, `<desc>`), optionally saving to a local file path.
+4. `genevenn_build_share_link`: Encode gene sets into a local `https://genevenn.github.io/#gv2=...` URL (with a warning if length exceeds 8,000 characters).
+5. `genevenn_cite`: Return plain-text citation, BibTeX, CITATION.cff snippet, exact formulas, and zero-network privacy notice.
+
+---
+
+## Citations and Attribution
+- **Original GeneVenn (2007):** Pirooznia M, Nagarajan V, Deng Y. *GeneVenn - A web application for comparing gene lists using Venn diagrams.* Bioinformation. 2007 Apr 10;1(10):420–422. doi: 10.6026/97320630001420.
+- **GeneVenn 2.0:** GeneVenn 2.0 — Open-source, client-side bioinformatics tool for gene set overlap analysis. https://genevenn.github.io/
