@@ -5,6 +5,7 @@ mcp/node_modules/
 
 # Build outputs & TypeScript caches
 dist/
+/output/
 build/
 cli/dist/
 mcp/dist/

@@ -23,6 +23,7 @@ interface TutorialOverlayProps {
 }
 
 const TOC_ITEMS = [
+  { id: 'guide-architecture', label: 'System Architecture' },
   { id: 'guide-quickstart', label: '1. Quick Start & Workflow' },
   { id: 'guide-visualizations', label: '2. Choosing the Right Visualization' },
   { id: 'guide-metrics', label: '3. Metrics & Exact Formulas' },
@@ -33,6 +34,15 @@ const TOC_ITEMS = [
   { id: 'guide-offline-install', label: '8. Local / Offline Install' },
   { id: 'guide-cli-mcp-llm', label: '9. CLI, MCP Server & LLM Guide' },
 ];
+
+const ARCHITECTURE_SRC = './images/genevenn2-architecture.svg';
+const ARCHITECTURE_ALT =
+  'GeneVenn 2.0 compares 2 to 8 gene sets in the browser, command line or local stdio MCP server. ' +
+  'Each interface cleans inputs, computes overlaps, tests significance and summarizes results locally. ' +
+  'The browser supports keyboard navigation, screen readers, table alternatives and colorblind-safe plots. ' +
+  'A strict content security policy blocks network connections during analysis. There are no cookies or analytics. ' +
+  'Share links contain data, gene links send IDs to external databases, and AI clients may forward results. ' +
+  'GeneVenn is free and public domain under CC0. Optional AI apps may require a separate plan.';
 
 const OFFLINE_GUIDES = [
   { href: './guides/genevenn2-offline-python-guide-method1.html', label: 'Method 1: Pre-built genevenn2-dist.zip + Python (No Node, No Admin)' },
@@ -85,6 +95,8 @@ const CommandBlock: React.FC<CommandBlockProps> = ({
 
 export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose }) => {
   const backButtonRef = useRef<HTMLButtonElement | null>(null);
+  const architectureDialogRef = useRef<HTMLDialogElement>(null);
+  const enlargeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [liveStatus, setLiveStatus] = useState<string>('');
@@ -108,7 +120,8 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
     const t = window.setTimeout(() => backButtonRef.current?.focus(), 0);
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      // The native lightbox handles its own Escape and keeps the tutorial open.
+      if (e.key === 'Escape' && !architectureDialogRef.current?.open) {
         e.preventDefault();
         onClose();
       }
@@ -180,7 +193,54 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
           ))}
         </nav>
 
-        <article className="space-y-6 text-sm gv-text-secondary leading-relaxed max-w-3xl">
+        <article className="min-w-0 space-y-6 text-sm gv-text-secondary leading-relaxed max-w-3xl">
+          <section id="guide-architecture" className="scroll-mt-20 gv-surface border gv-border rounded-lg p-4 sm:p-6 space-y-3">
+            <h2 className="text-lg font-semibold gv-text">System Architecture</h2>
+            <button
+              ref={enlargeButtonRef}
+              type="button"
+              aria-haspopup="dialog"
+              aria-label="Enlarge system architecture diagram"
+              aria-describedby="architecture-preview"
+              onClick={() => architectureDialogRef.current?.showModal()}
+              className="block w-full rounded-lg cursor-zoom-in gv-ring"
+            >
+              <img
+                id="architecture-preview"
+                src={ARCHITECTURE_SRC}
+                alt={ARCHITECTURE_ALT}
+                width="1800"
+                height="1273"
+                className="block w-full h-auto bg-white rounded-lg border border-slate-300 p-2"
+              />
+              <span className="inline-block mt-2 text-sm font-medium gv-accent-text underline underline-offset-2">
+                Enlarge diagram
+              </span>
+            </button>
+            <dialog
+              ref={architectureDialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="architecture-dialog-title"
+              onClose={() => enlargeButtonRef.current?.focus({ preventScroll: true })}
+              className="m-auto w-[96vw] max-w-[1800px] max-h-[96dvh] rounded-lg bg-white text-slate-900 p-2 backdrop:bg-slate-950/75"
+            >
+              <div className="flex flex-col max-h-[calc(96dvh-1rem)]">
+                <div className="flex flex-wrap items-center gap-2 px-2 pb-2">
+                  <h3 id="architecture-dialog-title" className="mr-auto font-semibold">System Architecture</h3>
+                  <button
+                    type="button"
+                    onClick={() => architectureDialogRef.current?.close()}
+                    className="rounded-md bg-slate-900 text-white px-3 py-1.5 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                  >
+                    Close
+                  </button>
+                </div>
+                <img src={ARCHITECTURE_SRC} alt={ARCHITECTURE_ALT} className="min-h-0 w-full object-contain" />
+              </div>
+            </dialog>
+          </section>
+
           {/* Section 1 */}
           <section id="guide-quickstart" className="scroll-mt-20 gv-surface border gv-border rounded-lg p-6 space-y-3">
             <h2 className="text-lg font-semibold gv-text">1. Quick Start &amp; Using GeneVenn 2.0</h2>

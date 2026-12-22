@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1273" viewBox="0 0 1800 1273" role="img" aria-labelledby="title desc">
 <title id="title">GeneVenn 2.0 system architecture and data flow</title>
-<desc id="desc">Static hosting delivers the web application. Each of three local interfaces, the React browser app, Node command line and stdio MCP server, runs its own copy of the same TypeScript functions. Read each row from the input on the left through the shared analysis code to its output on the right. The lower band explains privacy, security, local timing and costs.</desc>
+<desc id="desc">The browser app, command line and local stdio MCP server share a four-step analysis engine. Each interface cleans input, computes overlaps, tests significance and summarizes results locally. Read each row from inputs on the left to results on the right. The lower section covers accessibility, security, sharing, performance and cost.</desc>
 <rect x="0" y="0" width="1800" height="1273" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
 <g id="heading">
 <circle cx="67.75" cy="73.0" r="25" fill="none" stroke="#086599" stroke-width="3.375"/>
@@ -14,18 +14,18 @@
 </g>
 <g id="build-and-delivery">
 <rect x="48" y="120" width="1704" height="134" rx="14" fill="#F2F6F7" stroke="none" stroke-width="1"/>
-<text x="74" y="151" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#476174" text-anchor="start">BUILD &amp; DELIVERY</text>
+<text x="74" y="151" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#476174" text-anchor="start">BUILD &amp; TEST</text>
 <text x="74" y="187" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#102E42" text-anchor="start">Node 24 + GitHub Actions</text>
-<text x="74" y="220" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Type-check, build and run Vitest</text>
+<text x="74" y="220" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Build the app and run automated tests</text>
 <polyline points="432,189 484,189" fill="none" stroke="#476174" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <polygon points="482,183 493,189 482,195" fill="#476174" stroke="#476174" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="521" y="151" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#086599" text-anchor="start">STATIC WEB APP</text>
-<text x="521" y="186" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#102E42" text-anchor="start">Vite builds dist/ with relative URLs</text>
-<text x="521" y="219" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">GitHub Pages, Python, Vite preview or Nginx in Docker / Podman</text>
+<text x="521" y="151" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#086599" text-anchor="start">WEB APP</text>
+<text x="521" y="186" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#102E42" text-anchor="start">Static files in dist/</text>
+<text x="521" y="219" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Serve on GitHub Pages, with Python or in Docker / Podman</text>
 <polyline points="1197,141 1197,232" fill="none" stroke="#C6D5DC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="1224" y="151" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#64459C" text-anchor="start">LOCAL NODE PROGRAMS</text>
-<text x="1224" y="186" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#102E42" text-anchor="start">esbuild creates two separate bundles</text>
-<text x="1224" y="219" font-family="Courier New, monospace" font-size="19" font-weight="700" fill="#294657" text-anchor="start">cli/dist/index.js   +   mcp/dist/server.js</text>
+<text x="1224" y="151" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#64459C" text-anchor="start">LOCAL TOOLS</text>
+<text x="1224" y="186" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#102E42" text-anchor="start">Standalone CLI &amp; stdio MCP server</text>
+<text x="1224" y="219" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Run from a terminal or an AI assistant</text>
 </g>
 <g id="device-boundary">
 <text x="48" y="305" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="#102E42" text-anchor="start">Analysis runs on the user’s device</text>
@@ -170,10 +170,10 @@
 <polyline points="65.1,1011.9 78.4,1016.65 78.4,1025.2 76.5,1032.8 71.75,1038.5 65.1,1042.3 58.45,1038.5 53.7,1032.8 51.8,1025.2 51.8,1016.65 65.1,1011.9" fill="none" stroke="#086599" stroke-width="2.375" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="58.45,1026.15 63.2,1030.9 71.75,1022.35" fill="none" stroke="#086599" stroke-width="2.375" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="95" y="1037" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#102E42" text-anchor="start">Security</text>
-<text x="48" y="1080" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">App CSP uses script-src 'self' and</text>
-<text x="48" y="1109" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">connect-src 'none'. Only /guides/</text>
-<text x="48" y="1138" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">allows inline scripts in Nginx.</text>
-<text x="48" y="1167" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">CLI and MCP reject remote URLs.</text>
+<text x="48" y="1080" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Strict CSP (connect-src 'none',</text>
+<text x="48" y="1109" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">script-src 'self'). Zero cookies or</text>
+<text x="48" y="1138" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">analytics. CLI and MCP reject</text>
+<text x="48" y="1167" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">remote URLs.</text>
 </g>
 <g id="lock-details">
 <polyline points="463,1015 463,1185" fill="none" stroke="#C6D5DC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
@@ -182,10 +182,10 @@
 <circle cx="503.1" cy="1031.85" r="1.9" fill="#006D63" stroke="none" stroke-width="1"/>
 <polyline points="503.1,1032.8 503.1,1036.6" fill="none" stroke="#006D63" stroke-width="2.375" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="533" y="1037" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#102E42" text-anchor="start">Privacy</text>
-<text x="486" y="1080" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Browser analysis runs in memory. Share</text>
-<text x="486" y="1109" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">links contain the data. Following gene</text>
-<text x="486" y="1138" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">links sends IDs to external sites.</text>
-<text x="486" y="1167" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">AI clients may forward tool results.</text>
+<text x="486" y="1080" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Share links contain your data. Clicking</text>
+<text x="486" y="1109" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">a gene link sends its ID to an external</text>
+<text x="486" y="1138" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">database. AI clients may forward</text>
+<text x="486" y="1167" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">tool results.</text>
 </g>
 <g id="clock-details">
 <polyline points="898,1015 898,1185" fill="none" stroke="#C6D5DC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
@@ -193,24 +193,23 @@
 <polyline points="938.1,1020.45 938.1,1028.05 943.8,1030.9" fill="none" stroke="#64459C" stroke-width="2.375" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="934.3,1010.95 941.9,1010.95" fill="none" stroke="#64459C" stroke-width="2.375" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="968" y="1037" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#102E42" text-anchor="start">Speed</text>
-<text x="921" y="1080" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">68 ms median to parse and analyze</text>
-<text x="921" y="1109" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">3 lists of 12,000 IDs (22,000 distinct).</text>
-<text x="921" y="1138" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">21 timed runs on an Apple M2 Max.</text>
-<text x="921" y="1167" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Excludes file I/O and chart rendering.</text>
+<text x="921" y="1080" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Analysis runs locally in memory with</text>
+<text x="921" y="1109" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">no network round trips. Processing</text>
+<text x="921" y="1138" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">time depends on list size, set count</text>
+<text x="921" y="1167" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">and available device resources.</text>
 </g>
 <g id="coin-details">
 <polyline points="1329,1015 1329,1185" fill="none" stroke="#C6D5DC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="1369.1" cy="1027.1" r="14.25" fill="none" stroke="#A14919" stroke-width="2.375"/>
 <text x="1369.1" y="1033.75" font-family="Arial, Helvetica, sans-serif" font-size="19.0" font-weight="700" fill="#A14919" text-anchor="middle">$</text>
 <text x="1399" y="1037" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#102E42" text-anchor="start">Cost</text>
-<text x="1352" y="1080" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">No GeneVenn license fee or hosted</text>
-<text x="1352" y="1109" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">compute service is required. Local</text>
-<text x="1352" y="1138" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">runs use device CPU and RAM. Hosting</text>
-<text x="1352" y="1167" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">and optional AI services may cost extra.</text>
+<text x="1352" y="1080" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Free &amp; open (CC0 1.0 / Public Domain);</text>
+<text x="1352" y="1109" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">no hosted compute needed. Local runs</text>
+<text x="1352" y="1138" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">use device CPU/RAM. Optional AI apps</text>
+<text x="1352" y="1167" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">may require their own plan.</text>
 </g>
 <g id="source-notes">
 <polyline points="48,1206 1752,1206" fill="none" stroke="#C6D5DC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="48" y="1242" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#476174" text-anchor="start">GeneVenn 2.0    /    Source revision a9fc9d5</text>
-<text x="1752" y="1242" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#476174" text-anchor="end">Timing uses the parser stress-test workload, background N = 50,000, Node 25.6.0 and 3 warm-up runs. Results vary by device.</text>
+<text x="48" y="1242" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#476174" text-anchor="start">GeneVenn 2.0 • genevenn.github.io</text>
 </g>
 </svg>

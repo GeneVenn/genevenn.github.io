@@ -4,6 +4,13 @@
 
 Live deployment: `https://genevenn.github.io/`
 
+## System Architecture
+
+![GeneVenn 2.0 System Architecture](public/images/genevenn2-architecture.svg)
+
+The browser app, command line and local MCP server share the same four-step analysis engine.<br>
+Each runs on your device and compares 2 to 8 gene sets without a hosted analysis service.
+
 ## Scope and Capabilities
 
 - **Input & DEG Table Importer:** Compare 2 to 8 gene lists via pasted text or drag-and-drop (`.txt`, `.csv`, `.tsv`, `.xlsx`). Pasted text and an uploaded file on the same card merge into one deduplicated set. Multi-column differential expression tables (`DESeq2`, `edgeR`, `limma`) open an interactive importer with `padj`/`FDR` and `|log2FC|` cutoffs and optional `Up & Down` splitting.
