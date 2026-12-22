@@ -321,8 +321,16 @@ export function queryRegionGenes(
 
 export const GENEVENN_VERSION = '2.0.0';
 
-export const CITATION_TEXT =
-  'GeneVenn 2.0 — Developed as an open-source, privacy-first bioinformatics tool for set overlap analysis (https://genevenn.github.io/). Original GeneVenn: Pirooznia M, Nagarajan V, Deng Y. GeneVenn - A web application for comparing gene lists using Venn diagrams. Bioinformation. 2007 Apr 10;1(10):420–422. doi: 10.6026/97320630001420.';
+const AFFILIATION = 'Laboratory of Immunology, National Eye Institute, National Institutes of Health, Bethesda, MD, USA';
+export const SOFTWARE_ATTRIBUTION = `GeneVenn 2.0 — Nagarajan V, Caspi RR. ${AFFILIATION}.`;
+export const ORIGINAL_CITATION =
+  'Original GeneVenn: Pirooznia M, Nagarajan V, Deng Y. Bioinformation. 2007;1(10):420–422. doi:10.6026/97320630001420 (PMID: 17597932).';
+export const LICENSE_NOTICE =
+  'License: CC0 1.0 Universal / U.S. Public Domain (17 U.S.C. § 105) — free for academic, non-commercial, and public use (original 2007 USM release: GNU GPL).';
+
+export const CITATION_TEXT = `GeneVenn 2.0 — Vijayaraj Nagarajan and Rachel R. Caspi. ${AFFILIATION}. https://genevenn.github.io/
+${ORIGINAL_CITATION}
+${LICENSE_NOTICE}`;
 
 export const CITATION_BIBTEX = `@article{pirooznia2007genevenn,
   title   = {GeneVenn - A web application for comparing gene lists using Venn diagrams},
@@ -333,38 +341,69 @@ export const CITATION_BIBTEX = `@article{pirooznia2007genevenn,
   pages   = {420--422},
   year    = {2007},
   month   = {apr},
-  doi     = {10.6026/97320630001420}
+  doi     = {10.6026/97320630001420},
+  pmid    = {17597932}
 }
 
 @software{genevenn2,
-  title   = {GeneVenn 2.0: Privacy-First Client-Side Set Overlap Analysis},
-  url     = {https://genevenn.github.io/},
-  version = {2.0.0},
-  year    = {2026}
+  title       = {{GeneVenn} 2.0},
+  author      = {Nagarajan, Vijayaraj and Caspi, Rachel R.},
+  affiliation = {${AFFILIATION}},
+  url         = {https://genevenn.github.io/},
+  version     = {${GENEVENN_VERSION}},
+  year        = {2026},
+  license     = {CC0-1.0},
+  note        = {CC0 1.0 Universal / U.S. Public Domain (17 U.S.C. § 105)}
 }`;
 
 export const CITATION_CFF = `cff-version: 1.2.0
-message: "If you use GeneVenn 2.0 in your research, please cite both the original GeneVenn publication and this software."
-title: "GeneVenn 2.0: Privacy-First Client-Side Set Overlap Analysis"
-version: "2.0.0"
+title: "GeneVenn 2.0"
+message: "If you use GeneVenn 2.0 in your research, please cite both this software and the original 2007 Bioinformation publication."
+type: software
+version: "${GENEVENN_VERSION}"
+date-released: "2026-01-01"
 url: "https://genevenn.github.io/"
-preferred-citation:
-  type: article
-  title: "GeneVenn - A web application for comparing gene lists using Venn diagrams"
-  authors:
-    - family-names: "Pirooznia"
-      given-names: "Mehdi"
-    - family-names: "Nagarajan"
-      given-names: "Vijayaraj"
-    - family-names: "Deng"
-      given-names: "Youping"
-  journal: "Bioinformation"
-  volume: 1
-  issue: 10
-  start: 420
-  end: 422
-  year: 2007
-  doi: "10.6026/97320630001420"`;
+repository-code: "https://github.com/genevenn/genevenn.github.io"
+# ${LICENSE_NOTICE}
+license: CC0-1.0
+keywords:
+  - bioinformatics
+  - venn-diagram
+  - euler-diagram
+  - upset-plot
+  - gene-list-comparison
+  - set-overlap-statistics
+  - hypergeometric-test
+  - privacy-first
+authors:
+  - family-names: "Nagarajan"
+    given-names: "Vijayaraj"
+    affiliation: "${AFFILIATION}"
+  - family-names: "Caspi"
+    given-names: "Rachel R."
+    affiliation: "${AFFILIATION}"
+references:
+  - type: article
+    title: "GeneVenn - A web application for comparing gene lists using Venn diagrams"
+    authors:
+      - family-names: "Pirooznia"
+        given-names: "Mehdi"
+      - family-names: "Nagarajan"
+        given-names: "Vijayaraj"
+      - family-names: "Deng"
+        given-names: "Youping"
+    journal: "Bioinformation"
+    volume: 1
+    issue: 10
+    start: 420
+    end: 422
+    year: 2007
+    month: 4
+    doi: "10.6026/97320630001420"
+    identifiers:
+      - type: other
+        description: "PMID"
+        value: "17597932"`;
 
 export const STATISTICAL_FORMULAS = {
   jaccard: 'J(A, B) = |A ∩ B| / |A ∪ B|',

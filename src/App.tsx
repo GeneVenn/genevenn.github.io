@@ -29,6 +29,7 @@ import {
 } from './data/examples';
 import { SET_LETTERS, getPaletteColor } from './utils/palettes';
 import { parseGeneSetInput } from './utils/parser';
+import { LICENSE_NOTICE, ORIGINAL_CITATION, SOFTWARE_ATTRIBUTION } from './utils/regionQuery';
 import { computeOverlapAnalysis } from './utils/stats';
 import { filterActiveParsedSets } from './utils/layoutHelpers';
 import { decodeStateFromHash, encodeStateToHash } from './utils/shareLink';
@@ -805,13 +806,21 @@ export default function App() {
 
         {/* Clean Plain-Text Attribution Footer */}
         <footer className="mt-8 border-t gv-border gv-surface py-5 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs gv-text-muted">
-            <p className="leading-relaxed">
-              GeneVenn 2.0 — Developed as an open-source, privacy-first bioinformatics tool for set
-              overlap analysis. Original GeneVenn: Pirooznia M, Nagarajan V, Deng Y.{' '}
-              <em>Bioinformation</em>. 2007 Apr 10;1(10):420–422. doi: 10.6026/97320630001420.
+          <div className="max-w-6xl mx-auto space-y-2 text-sm leading-relaxed gv-text-secondary [overflow-wrap:anywhere]">
+            <p className="gv-text">
+              {LICENSE_NOTICE}{' '}
+              <a
+                href="https://github.com/genevenn/genevenn.github.io/blob/main/LICENSE"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium gv-accent-text underline underline-offset-2 gv-ring rounded"
+              >
+                Read the full license<span className="sr-only"> (opens in a new tab)</span>
+              </a>
             </p>
-            <div className="flex items-center gap-3 shrink-0 no-print">
+            <p>{SOFTWARE_ATTRIBUTION}</p>
+            <p>{ORIGINAL_CITATION}</p>
+            <div className="flex flex-wrap items-center gap-3 no-print">
               <button
                 type="button"
                 onClick={() => setCiteModalOpen(true)}

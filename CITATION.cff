@@ -6,6 +6,7 @@ version: "2.0.0"
 date-released: "2026-01-01"
 url: "https://genevenn.github.io/"
 repository-code: "https://github.com/genevenn/genevenn.github.io"
+# License: CC0 1.0 Universal / U.S. Public Domain (17 U.S.C. § 105) — free for academic, non-commercial, and public use (original 2007 USM release: GNU GPL).
 license: CC0-1.0
 keywords:
   - bioinformatics
@@ -17,25 +18,12 @@ keywords:
   - hypergeometric-test
   - privacy-first
 authors:
-  - name: "GeneVenn 2.0 Contributors"
-preferred-citation:
-  type: article
-  title: "GeneVenn - A web application for comparing gene lists using Venn diagrams"
-  authors:
-    - family-names: "Pirooznia"
-      given-names: "Mehdi"
-    - family-names: "Nagarajan"
-      given-names: "Vijayaraj"
-    - family-names: "Deng"
-      given-names: "Youping"
-  journal: "Bioinformation"
-  volume: 1
-  issue: 10
-  start: 420
-  end: 422
-  year: 2007
-  month: 4
-  doi: "10.6026/97320630001420"
+  - family-names: "Nagarajan"
+    given-names: "Vijayaraj"
+    affiliation: "Laboratory of Immunology, National Eye Institute, National Institutes of Health, Bethesda, MD, USA"
+  - family-names: "Caspi"
+    given-names: "Rachel R."
+    affiliation: "Laboratory of Immunology, National Eye Institute, National Institutes of Health, Bethesda, MD, USA"
 references:
   - type: article
     title: "GeneVenn - A web application for comparing gene lists using Venn diagrams"
@@ -54,3 +42,7 @@ references:
     year: 2007
     month: 4
     doi: "10.6026/97320630001420"
+    identifiers:
+      - type: other
+        description: "PMID"
+        value: "17597932"

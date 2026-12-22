@@ -1,6 +1,6 @@
 # GeneVenn 2.0
 
-**GeneVenn 2.0** is a client-side bioinformatics tool for gene set overlap analysis, updating the 2007 GeneVenn web application (*Pirooznia M, Nagarajan V, Deng Y. Bioinformation 2007; 1(10):420–422, doi: 10.6026/97320630001420*). All parsing, set algebra, statistical testing, clustering, figure rendering, and file export run locally with no backend server.
+**GeneVenn 2.0** is a client-side bioinformatics tool for gene set overlap analysis. **Vijayaraj Nagarajan** and **Rachel R. Caspi** developed it at the Laboratory of Immunology, National Eye Institute, National Institutes of Health, Bethesda, MD, USA, as an update to the 2007 GeneVenn web application. All parsing, set algebra, statistical testing, clustering, figure rendering, and file export run locally with no backend server.
 
 Live deployment: `https://genevenn.github.io/`
 
@@ -417,5 +417,8 @@ const url = 'https://genevenn.github.io/#gv2=' + LZString.compressToEncodedURICo
 
 ## Attribution and Citation
 
-GeneVenn 2.0 — Open-source, client-side bioinformatics tool for gene set overlap analysis.
-Original GeneVenn: Pirooznia M, Nagarajan V, Deng Y. *Bioinformation*. 2007 Apr 10;1(10):420–422. doi: `10.6026/97320630001420`.
+GeneVenn 2.0 — Vijayaraj Nagarajan and Rachel R. Caspi. Laboratory of Immunology, National Eye Institute, National Institutes of Health, Bethesda, MD, USA. [Software citation](./CITATION.cff) · [GeneVenn 2.0](https://genevenn.github.io/)
+
+Original GeneVenn: Pirooznia M, Nagarajan V, Deng Y. Bioinformation. 2007;1(10):420–422. doi:10.6026/97320630001420 (PMID: 17597932).
+
+License: CC0 1.0 Universal / U.S. Public Domain (17 U.S.C. § 105) — free for academic, non-commercial, and public use (original 2007 USM release: GNU GPL). [Full license](./LICENSE)

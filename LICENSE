@@ -1,34 +1,29 @@
-PUBLIC DOMAIN NOTICE & OPEN-SOURCE LICENSE (CC0 1.0 UNIVERSAL / U.S. PUBLIC DOMAIN)
+GeneVenn 2.0 — Vijayaraj Nagarajan and Rachel R. Caspi
+Laboratory of Immunology, National Eye Institute, National Institutes of Health, Bethesda, MD, USA
 
-GeneVenn 2.0
+License: CC0 1.0 Universal / U.S. Public Domain (17 U.S.C. § 105) — free for academic, non-commercial, and public use (original 2007 USM release: GNU GPL).
+SPDX-License-Identifier: CC0-1.0
 
-1. U.S. Public Domain Dedication (17 U.S.C. § 105)
-Portions of this software authored by United States federal government employees
-within the scope of their official duties are works of the U.S. Government and
-are not subject to copyright protection in the United States under 17 U.S.C. § 105.
-These portions are in the public domain within the United States and may be
-freely used, reproduced, modified, and distributed without restriction.
+1. U.S. Public Domain (17 U.S.C. § 105)
+Portions of GeneVenn 2.0 prepared by U.S. federal employees as part of their
+official duties are U.S. Government works in the public domain in the United
+States under 17 U.S.C. § 105.
 
-2. CC0 1.0 Universal Waiver for Non-Federal Contributions
-To the extent any portions of this codebase are authored by non-federal
-contributors or subject to copyright outside the United States, the authors
-dedicate those contributions to the public domain worldwide under the Creative
-Commons CC0 1.0 Universal Public Domain Dedication.
+2. CC0 1.0 Universal
+To the extent the authors hold copyright or related rights in GeneVenn 2.0,
+they dedicate the work to the public domain worldwide under the Creative
+Commons CC0 1.0 Universal Public Domain Dedication. To the fullest extent
+permitted by law, anyone may copy, modify, distribute and use the software
+for any purpose, including commercial use, without asking permission.
 
-To the fullest extent permitted by law, the authors waive all copyright and
-related or neighboring rights to this work. You may copy, modify, distribute,
-and perform the work, even for commercial purposes, without asking permission.
+CC0 terms: https://creativecommons.org/publicdomain/zero/1.0/legalcode
 
-3. Historical Attribution Note (Original 2007 GeneVenn)
-GeneVenn 2.0 is a clean-room, modern client-side re-implementation inspired by
-the original GeneVenn web application:
-  Pirooznia M, Nagarajan V, Deng Y. GeneVenn - A web application for comparing
-  gene lists using Venn diagrams. Bioinformation. 2007 Apr 10;1(10):420–422.
-  doi: 10.6026/97320630001420.
+3. Original GeneVenn (2007)
+The University of Southern Mississippi (USM) released the original GeneVenn
+under the GNU General Public License (GNU GPL). GeneVenn 2.0 is an independent
+implementation and contains no source code from the 2007 release.
 
-Please note that the original 2007 GeneVenn source code released at the
-University of Southern Mississippi was licensed under the GNU General Public
-License (GNU GPL). GeneVenn 2.0 contains no source code from the 2007 release.
+Original GeneVenn: Pirooznia M, Nagarajan V, Deng Y. Bioinformation. 2007;1(10):420–422. doi:10.6026/97320630001420 (PMID: 17597932).
 
 4. Disclaimer of Warranty
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR

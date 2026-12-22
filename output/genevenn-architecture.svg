@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1273" viewBox="0 0 1800 1273" role="img" aria-labelledby="title desc">
+<title id="title">GeneVenn 2.0 system architecture and data flow</title>
+<desc id="desc">Static hosting delivers the web application. Each of three local interfaces, the React browser app, Node command line and stdio MCP server, runs its own copy of the same TypeScript functions. Read each row from the input on the left through the shared analysis code to its output on the right. The lower band explains privacy, security, local timing and costs.</desc>
+<rect x="0" y="0" width="1800" height="1273" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<g id="heading">
+<circle cx="67.75" cy="73.0" r="25" fill="none" stroke="#086599" stroke-width="3.375"/>
+<circle cx="96.25" cy="73.0" r="25" fill="none" stroke="#006D63" stroke-width="3.375"/>
+<circle cx="82" cy="50.0" r="25" fill="none" stroke="#64459C" stroke-width="3.375"/>
+<text x="144" y="81" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="700" fill="#102E42" text-anchor="start">GeneVenn 2.0</text>
+<polyline points="490,39 490,89" fill="none" stroke="#C6D5DC" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="520" y="79" font-family="Arial, Helvetica, sans-serif" font-size="41" font-weight="400" fill="#102E42" text-anchor="start">System architecture</text>
+<text x="1750" y="58" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#006D63" text-anchor="end">GENE SET OVERLAP ANALYSIS</text>
+<text x="1750" y="86" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#476174" text-anchor="end">2 to 8 sets  /  3 interfaces  /  1 shared codebase</text>
+</g>
+<g id="build-and-delivery">
+<rect x="48" y="120" width="1704" height="134" rx="14" fill="#F2F6F7" stroke="none" stroke-width="1"/>
+<text x="74" y="151" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#476174" text-anchor="start">BUILD &amp; DELIVERY</text>
+<text x="74" y="187" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#102E42" text-anchor="start">Node 24 + GitHub Actions</text>
+<text x="74" y="220" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Type-check, build and run Vitest</text>
+<polyline points="432,189 484,189" fill="none" stroke="#476174" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="482,183 493,189 482,195" fill="#476174" stroke="#476174" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="521" y="151" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#086599" text-anchor="start">STATIC WEB APP</text>
+<text x="521" y="186" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#102E42" text-anchor="start">Vite builds dist/ with relative URLs</text>
+<text x="521" y="219" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">GitHub Pages, Python, Vite preview or Nginx in Docker / Podman</text>
+<polyline points="1197,141 1197,232" fill="none" stroke="#C6D5DC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1224" y="151" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#64459C" text-anchor="start">LOCAL NODE PROGRAMS</text>
+<text x="1224" y="186" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#102E42" text-anchor="start">esbuild creates two separate bundles</text>
+<text x="1224" y="219" font-family="Courier New, monospace" font-size="19" font-weight="700" fill="#294657" text-anchor="start">cli/dist/index.js   +   mcp/dist/server.js</text>
+</g>
+<g id="device-boundary">
+<text x="48" y="305" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="#102E42" text-anchor="start">Analysis runs on the user’s device</text>
+<text x="1752" y="303" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" fill="#476174" text-anchor="end">The host serves files only. GeneVenn has no hosted analysis API or database.</text>
+<polyline points="48,326 1752,326" fill="none" stroke="#C6D5DC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="48" y="362" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#476174" text-anchor="start">01   INPUTS &amp; INTERFACES</text>
+<text x="636" y="362" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#476174" text-anchor="start">02   SHARED TYPESCRIPT CODE</text>
+<text x="1224" y="362" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#476174" text-anchor="start">03   RESULTS &amp; EXPORTS</text>
+</g>
+<g id="web-flow">
+<rect x="48" y="381" width="528" height="165" rx="13" fill="#EFF7FC" stroke="none" stroke-width="1"/>
+<rect x="70.96" y="401.88" width="32.64" height="27.84" rx="3.84" fill="none" stroke="#086599" stroke-width="2.304"/>
+<polyline points="70.96,410.52 103.6,410.52" fill="none" stroke="#086599" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="75.76" cy="406.2" r="1.296" fill="#086599" stroke="none" stroke-width="1"/>
+<circle cx="80.56" cy="406.2" r="1.296" fill="#086599" stroke="none" stroke-width="1"/>
+<polyline points="77.68,417.24 84.4,417.24 84.4,423.96 77.68,423.96 77.68,417.24" fill="none" stroke="#086599" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="90.16,417.24 96.88,417.24" fill="none" stroke="#086599" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="90.16,423.0 94.96000000000001,423.0" fill="none" stroke="#086599" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="118" y="426" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#086599" text-anchor="start">Browser UI</text>
+<text x="554" y="424" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#086599" text-anchor="end">React + Tailwind CSS</text>
+<text x="72" y="462" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Paste lists or open TXT, CSV, TSV or XLSX files.</text>
+<text x="72" y="491" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Filter DEG tables by FDR or fold change, then</text>
+<text x="72" y="520" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">split upregulated and downregulated genes.</text>
+<rect x="1224" y="381" width="528" height="165" rx="13" fill="#FFFFFF" stroke="#C6D5DC" stroke-width="1.6"/>
+<text x="1248" y="425" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#086599" text-anchor="start">Interactive figures</text>
+<circle cx="1599.16" cy="417.84" r="12" fill="none" stroke="#086599" stroke-width="1.62"/>
+<circle cx="1612.84" cy="417.84" r="12" fill="none" stroke="#006D63" stroke-width="1.62"/>
+<circle cx="1606" cy="406.8" r="12" fill="none" stroke="#64459C" stroke-width="1.62"/>
+<rect x="1641" y="398" width="5" height="20" rx="1" fill="#086599" stroke="none" stroke-width="1"/>
+<rect x="1649" y="407" width="5" height="11" rx="1" fill="#006D63" stroke="none" stroke-width="1"/>
+<rect x="1657" y="402" width="5" height="16" rx="1" fill="#086599" stroke="none" stroke-width="1"/>
+<rect x="1665" y="411" width="5" height="7" rx="1" fill="#006D63" stroke="none" stroke-width="1"/>
+<circle cx="1643.5" cy="423" r="2.15" fill="#B5CBD5" stroke="none" stroke-width="1"/>
+<circle cx="1643.5" cy="430" r="2.15" fill="#102E42" stroke="none" stroke-width="1"/>
+<circle cx="1651.5" cy="423" r="2.15" fill="#102E42" stroke="none" stroke-width="1"/>
+<circle cx="1651.5" cy="430" r="2.15" fill="#102E42" stroke="none" stroke-width="1"/>
+<circle cx="1659.5" cy="423" r="2.15" fill="#102E42" stroke="none" stroke-width="1"/>
+<circle cx="1659.5" cy="430" r="2.15" fill="#B5CBD5" stroke="none" stroke-width="1"/>
+<circle cx="1667.5" cy="423" r="2.15" fill="#B5CBD5" stroke="none" stroke-width="1"/>
+<circle cx="1667.5" cy="430" r="2.15" fill="#102E42" stroke="none" stroke-width="1"/>
+<rect x="1690" y="396" width="7.5" height="7.5" rx="1" fill="#086599" stroke="none" stroke-width="1"/>
+<rect x="1690" y="405" width="7.5" height="7.5" rx="1" fill="#5FADC3" stroke="none" stroke-width="1"/>
+<rect x="1690" y="414" width="7.5" height="7.5" rx="1" fill="#B6DBDF" stroke="none" stroke-width="1"/>
+<rect x="1690" y="423" width="7.5" height="7.5" rx="1" fill="#E1EFF1" stroke="none" stroke-width="1"/>
+<rect x="1699" y="396" width="7.5" height="7.5" rx="1" fill="#5FADC3" stroke="none" stroke-width="1"/>
+<rect x="1699" y="405" width="7.5" height="7.5" rx="1" fill="#086599" stroke="none" stroke-width="1"/>
+<rect x="1699" y="414" width="7.5" height="7.5" rx="1" fill="#5FADC3" stroke="none" stroke-width="1"/>
+<rect x="1699" y="423" width="7.5" height="7.5" rx="1" fill="#B6DBDF" stroke="none" stroke-width="1"/>
+<rect x="1708" y="396" width="7.5" height="7.5" rx="1" fill="#B6DBDF" stroke="none" stroke-width="1"/>
+<rect x="1708" y="405" width="7.5" height="7.5" rx="1" fill="#5FADC3" stroke="none" stroke-width="1"/>
+<rect x="1708" y="414" width="7.5" height="7.5" rx="1" fill="#086599" stroke="none" stroke-width="1"/>
+<rect x="1708" y="423" width="7.5" height="7.5" rx="1" fill="#5FADC3" stroke="none" stroke-width="1"/>
+<rect x="1717" y="396" width="7.5" height="7.5" rx="1" fill="#E1EFF1" stroke="none" stroke-width="1"/>
+<rect x="1717" y="405" width="7.5" height="7.5" rx="1" fill="#B6DBDF" stroke="none" stroke-width="1"/>
+<rect x="1717" y="414" width="7.5" height="7.5" rx="1" fill="#5FADC3" stroke="none" stroke-width="1"/>
+<rect x="1717" y="423" width="7.5" height="7.5" rx="1" fill="#086599" stroke="none" stroke-width="1"/>
+<text x="1248" y="462" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Venn, Euler, UpSet and clustered heatmaps</text>
+<text x="1248" y="491" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Explore regions, search genes and copy lists.</text>
+<text x="1248" y="520" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">SVG, PNG, PDF, CSV, XLSX, R and Python</text>
+<polyline points="585,463 617,463" fill="none" stroke="#086599" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="615,457 626,463 615,469" fill="#086599" stroke="#086599" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1174,463 1205,463" fill="none" stroke="#086599" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1203,457 1214,463 1203,469" fill="#086599" stroke="#086599" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="cli-flow">
+<rect x="48" y="562" width="528" height="165" rx="13" fill="#EDF8F5" stroke="none" stroke-width="1"/>
+<rect x="70.96" y="582.88" width="32.64" height="27.84" rx="3.84" fill="none" stroke="#006D63" stroke-width="2.304"/>
+<polyline points="77.68,590.56 83.44,596.32 77.68,602.08" fill="none" stroke="#006D63" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="88.24,603.04 95.92,603.04" fill="none" stroke="#006D63" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="118" y="607" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#006D63" text-anchor="start">Command line</text>
+<text x="554" y="605" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#006D63" text-anchor="end">Node.js CLI</text>
+<text x="72" y="643" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Commands include compare, region, link and cite.</text>
+<text x="72" y="672" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Pass local files from a shell or workflow.</text>
+<text x="72" y="701" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Snakemake and Nextflow can run the CLI.</text>
+<rect x="1224" y="562" width="528" height="165" rx="13" fill="#FFFFFF" stroke="#C6D5DC" stroke-width="1.6"/>
+<text x="1248" y="606" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#006D63" text-anchor="start">Pipeline outputs</text>
+<text x="1248" y="643" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Write to standard output or a local file.</text>
+<text x="1248" y="672" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">JSON, CSV, TSV, gene lists and SVG figures</text>
+<text x="1248" y="701" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Binary matrices, citations and share links</text>
+<polyline points="585,644 617,644" fill="none" stroke="#006D63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="615,638 626,644 615,650" fill="#006D63" stroke="#006D63" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1174,644 1205,644" fill="none" stroke="#006D63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1203,638 1214,644 1203,650" fill="#006D63" stroke="#006D63" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="mcp-flow">
+<rect x="48" y="743" width="528" height="165" rx="13" fill="#F5F2FB" stroke="none" stroke-width="1"/>
+<circle cx="75.76" cy="778.28" r="4.8" fill="none" stroke="#64459C" stroke-width="2.4"/>
+<circle cx="96.88" cy="766.76" r="4.8" fill="none" stroke="#64459C" stroke-width="2.4"/>
+<circle cx="96.88" cy="789.8" r="4.8" fill="none" stroke="#64459C" stroke-width="2.4"/>
+<polyline points="79.6,775.4 92.08,768.68" fill="none" stroke="#64459C" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="79.6,781.16 92.08,787.88" fill="none" stroke="#64459C" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="118" y="788" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#64459C" text-anchor="start">Local MCP server</text>
+<text x="554" y="786" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#64459C" text-anchor="end">Node.js / stdio</text>
+<text x="72" y="824" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">An assistant passes gene arrays or file paths.</text>
+<text x="72" y="853" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">ChatGPT Desktop, Codex, Claude, Cursor and</text>
+<text x="72" y="882" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">VS Code can launch the server locally.</text>
+<rect x="1224" y="743" width="528" height="165" rx="13" fill="#FFFFFF" stroke="#C6D5DC" stroke-width="1.6"/>
+<text x="1248" y="787" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#64459C" text-anchor="start">Five tools for assistants</text>
+<text x="1248" y="824" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Compare sets, extract genes, render SVG,</text>
+<text x="1248" y="853" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">create share links and return citations.</text>
+<text x="1248" y="882" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">JSON-RPC results go back to the MCP client.</text>
+<polyline points="585,825 617,825" fill="none" stroke="#64459C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="615,819 626,825 615,831" fill="#64459C" stroke="#64459C" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1174,825 1205,825" fill="none" stroke="#64459C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1203,819 1214,825 1203,831" fill="#64459C" stroke="#64459C" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="analysis-core">
+<rect x="636" y="381" width="528" height="527" rx="15" fill="#103447" stroke="none" stroke-width="1"/>
+<text x="664" y="425" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" fill="#FFFFFF" text-anchor="start">Local analysis engine</text>
+<text x="664" y="457" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#D9EBEE" text-anchor="start">Each interface runs its own copy of this code.</text>
+<polyline points="664,481 1136,481" fill="none" stroke="#386174" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="682,528 682,595" fill="none" stroke="#5F92A4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="682" cy="511" r="16" fill="#20596A" stroke="none" stroke-width="1"/>
+<text x="682" y="517" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#7CE4CE" text-anchor="middle">1</text>
+<text x="716" y="518" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#7CE4CE" text-anchor="start">Clean the input</text>
+<text x="716" y="546" font-family="Arial, Helvetica, sans-serif" font-size="19.5" font-weight="400" fill="#D9EBEE" text-anchor="start">Normalize IDs, remove duplicates and</text>
+<text x="716" y="571" font-family="Arial, Helvetica, sans-serif" font-size="19.5" font-weight="400" fill="#D9EBEE" text-anchor="start">validate the background size or gene list.</text>
+<polyline points="682,628 682,695" fill="none" stroke="#5F92A4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="682" cy="611" r="16" fill="#20596A" stroke="none" stroke-width="1"/>
+<text x="682" y="617" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#7CE4CE" text-anchor="middle">2</text>
+<text x="716" y="618" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#7CE4CE" text-anchor="start">Compute overlaps</text>
+<text x="716" y="646" font-family="Arial, Helvetica, sans-serif" font-size="19.5" font-weight="400" fill="#D9EBEE" text-anchor="start">Use bitmasks for unions, core genes and</text>
+<text x="716" y="671" font-family="Arial, Helvetica, sans-serif" font-size="19.5" font-weight="400" fill="#D9EBEE" text-anchor="start">inclusive or exclusive intersections.</text>
+<polyline points="682,728 682,795" fill="none" stroke="#5F92A4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="682" cy="711" r="16" fill="#20596A" stroke="none" stroke-width="1"/>
+<text x="682" y="717" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#7CE4CE" text-anchor="middle">3</text>
+<text x="716" y="718" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#7CE4CE" text-anchor="start">Test overlap significance</text>
+<text x="716" y="746" font-family="Arial, Helvetica, sans-serif" font-size="19.5" font-weight="400" fill="#D9EBEE" text-anchor="start">Exact hypergeometric and multi-set tests</text>
+<text x="716" y="771" font-family="Arial, Helvetica, sans-serif" font-size="19.5" font-weight="400" fill="#D9EBEE" text-anchor="start">use log space and BH-FDR correction.</text>
+<circle cx="682" cy="811" r="16" fill="#20596A" stroke="none" stroke-width="1"/>
+<text x="682" y="817" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#7CE4CE" text-anchor="middle">4</text>
+<text x="716" y="818" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#7CE4CE" text-anchor="start">Summarize results</text>
+<text x="716" y="846" font-family="Arial, Helvetica, sans-serif" font-size="19.5" font-weight="400" fill="#D9EBEE" text-anchor="start">Report expected counts, fold enrichment,</text>
+<text x="716" y="871" font-family="Arial, Helvetica, sans-serif" font-size="19.5" font-weight="400" fill="#D9EBEE" text-anchor="start">Jaccard scores and overlap coefficients.</text>
+</g>
+<g id="accessibility">
+<rect x="48" y="928" width="1704" height="56" rx="9" fill="#F2F6F7" stroke="none" stroke-width="1"/>
+<text x="72" y="963" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#102E42" text-anchor="start">Browser accessibility</text>
+<text x="308" y="963" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Keyboard navigation, screen reader announcements, table alternatives, colorblind-safe palettes and optional hatching</text>
+</g>
+<g id="shield-details">
+<polyline points="65.1,1011.9 78.4,1016.65 78.4,1025.2 76.5,1032.8 71.75,1038.5 65.1,1042.3 58.45,1038.5 53.7,1032.8 51.8,1025.2 51.8,1016.65 65.1,1011.9" fill="none" stroke="#086599" stroke-width="2.375" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="58.45,1026.15 63.2,1030.9 71.75,1022.35" fill="none" stroke="#086599" stroke-width="2.375" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="95" y="1037" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#102E42" text-anchor="start">Security</text>
+<text x="48" y="1080" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">App CSP uses script-src 'self' and</text>
+<text x="48" y="1109" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">connect-src 'none'. Only /guides/</text>
+<text x="48" y="1138" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">allows inline scripts in Nginx.</text>
+<text x="48" y="1167" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">CLI and MCP reject remote URLs.</text>
+</g>
+<g id="lock-details">
+<polyline points="463,1015 463,1185" fill="none" stroke="#C6D5DC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="490.75" y="1024.25" width="24.7" height="18.05" rx="3.8" fill="none" stroke="#006D63" stroke-width="2.28"/>
+<polyline points="495.5,1024.25 495.5,1018.55 497.4,1014.75 500.25,1012.85 505.95,1012.85 508.8,1014.75 510.7,1018.55 510.7,1024.25" fill="none" stroke="#006D63" stroke-width="2.375" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="503.1" cy="1031.85" r="1.9" fill="#006D63" stroke="none" stroke-width="1"/>
+<polyline points="503.1,1032.8 503.1,1036.6" fill="none" stroke="#006D63" stroke-width="2.375" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="533" y="1037" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#102E42" text-anchor="start">Privacy</text>
+<text x="486" y="1080" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Browser analysis runs in memory. Share</text>
+<text x="486" y="1109" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">links contain the data. Following gene</text>
+<text x="486" y="1138" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">links sends IDs to external sites.</text>
+<text x="486" y="1167" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">AI clients may forward tool results.</text>
+</g>
+<g id="clock-details">
+<polyline points="898,1015 898,1185" fill="none" stroke="#C6D5DC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="938.1" cy="1028.05" r="13.299999999999999" fill="none" stroke="#64459C" stroke-width="2.375"/>
+<polyline points="938.1,1020.45 938.1,1028.05 943.8,1030.9" fill="none" stroke="#64459C" stroke-width="2.375" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="934.3,1010.95 941.9,1010.95" fill="none" stroke="#64459C" stroke-width="2.375" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="968" y="1037" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#102E42" text-anchor="start">Speed</text>
+<text x="921" y="1080" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">68 ms median to parse and analyze</text>
+<text x="921" y="1109" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">3 lists of 12,000 IDs (22,000 distinct).</text>
+<text x="921" y="1138" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">21 timed runs on an Apple M2 Max.</text>
+<text x="921" y="1167" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">Excludes file I/O and chart rendering.</text>
+</g>
+<g id="coin-details">
+<polyline points="1329,1015 1329,1185" fill="none" stroke="#C6D5DC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1369.1" cy="1027.1" r="14.25" fill="none" stroke="#A14919" stroke-width="2.375"/>
+<text x="1369.1" y="1033.75" font-family="Arial, Helvetica, sans-serif" font-size="19.0" font-weight="700" fill="#A14919" text-anchor="middle">$</text>
+<text x="1399" y="1037" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#102E42" text-anchor="start">Cost</text>
+<text x="1352" y="1080" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">No GeneVenn license fee or hosted</text>
+<text x="1352" y="1109" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">compute service is required. Local</text>
+<text x="1352" y="1138" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">runs use device CPU and RAM. Hosting</text>
+<text x="1352" y="1167" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#294657" text-anchor="start">and optional AI services may cost extra.</text>
+</g>
+<g id="source-notes">
+<polyline points="48,1206 1752,1206" fill="none" stroke="#C6D5DC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="48" y="1242" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#476174" text-anchor="start">GeneVenn 2.0    /    Source revision a9fc9d5</text>
+<text x="1752" y="1242" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#476174" text-anchor="end">Timing uses the parser stress-test workload, background N = 50,000, Node 25.6.0 and 3 warm-up runs. Results vary by device.</text>
+</g>
+</svg>

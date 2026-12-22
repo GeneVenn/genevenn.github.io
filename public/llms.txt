@@ -159,5 +159,6 @@ Runs locally over `stdio` JSON-RPC for Claude Desktop, Cursor, Gemini CLI, and V
 ---
 
 ## Citations and Attribution
-- **Original GeneVenn (2007):** Pirooznia M, Nagarajan V, Deng Y. *GeneVenn - A web application for comparing gene lists using Venn diagrams.* Bioinformation. 2007 Apr 10;1(10):420–422. doi: 10.6026/97320630001420.
-- **GeneVenn 2.0:** GeneVenn 2.0 — Open-source, client-side bioinformatics tool for gene set overlap analysis. https://genevenn.github.io/
+- GeneVenn 2.0 — Vijayaraj Nagarajan and Rachel R. Caspi. Laboratory of Immunology, National Eye Institute, National Institutes of Health, Bethesda, MD, USA. https://genevenn.github.io/
+- Original GeneVenn: Pirooznia M, Nagarajan V, Deng Y. Bioinformation. 2007;1(10):420–422. doi:10.6026/97320630001420 (PMID: 17597932).
+- License: CC0 1.0 Universal / U.S. Public Domain (17 U.S.C. § 105) — free for academic, non-commercial, and public use (original 2007 USM release: GNU GPL). https://github.com/genevenn/genevenn.github.io/blob/main/LICENSE

@@ -6,5 +6,5 @@
   "bin": {
     "genevenn": "./dist/index.js"
   },
-  "license": "GPL-3.0-or-later"
+  "license": "CC0-1.0"
 }
