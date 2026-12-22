@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';" />
+  <title>GeneVenn 2.0 — Offline Podman / Docker Guide (Method 4)</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+      --text: #0f172a; --muted: #475569; --border: #cbd5e1;
+      --accent: #0072b2; --accent-soft: #e0f2fe; --accent-ink: #ffffff;
+      --ok: #007a59; --ok-bg: #ecfdf5; --warn: #92400e; --warn-bg: #fffbeb;
+      --code-bg: #0f172a; --code-ink: #e2e8f0;
+      --header-h: 58px; --sidebar-w: 250px;
+    }
+    html[data-theme="paper"] {
+      --bg: #f6f3ec; --surface: #fcfaf5; --surface-alt: #ece6da;
+      --text: #1f2937; --muted: #57534e; --border: #d6cfc2;
+      --accent: #0f5c8a; --accent-soft: #e3eef5; --code-bg: #1e242b;
+    }
+    html[data-theme="dark"] {
+      --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+      --text: #f1f5f9; --muted: #94a3b8; --border: #334155;
+      --accent: #38bdf8; --accent-soft: #0c4a6e; --accent-ink: #082f49;
+      --ok: #34d399; --ok-bg: #064e3b; --warn: #fbbf24; --warn-bg: #451a03;
+      --code-bg: #020617;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 16px); }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+    body {
+      margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; font-size: 15px;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .skip { position: absolute; left: -9999px; top: 8px; z-index: 999; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: 6px; font-weight: 600; }
+    .skip:focus { left: 10px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+    header {
+      position: sticky; top: 0; z-index: 100; height: var(--header-h);
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px; padding: 0 16px;
+    }
+    .brand { font-weight: 700; white-space: nowrap; }
+    .brand span { color: var(--accent); }
+    .badge {
+      font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+      background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); white-space: nowrap;
+    }
+    .spacer { flex: 1; }
+    button.btn, select.sel, input.ctrl-in {
+      font: inherit; font-size: 13px; background: var(--surface-alt); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px;
+    }
+    button.btn { cursor: pointer; font-weight: 500; white-space: nowrap; }
+    button.btn:hover { border-color: var(--accent); }
+    button.toggle-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+    input.port-in { width: 76px; text-align: center; font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+    .layout { display: flex; min-height: calc(100vh - var(--header-h)); }
+    aside {
+      width: var(--sidebar-w); flex-shrink: 0; position: sticky; top: var(--header-h);
+      height: calc(100vh - var(--header-h)); overflow-y: auto;
+      background: var(--surface); border-right: 1px solid var(--border); padding: 14px 10px;
+      transition: margin-left 0.16s ease;
+    }
+    body.collapsed aside { margin-left: calc(-1 * var(--sidebar-w)); }
+    .toc-hd { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; margin: 10px 8px 6px; }
+    .toc { list-style: none; padding: 0; margin: 0; }
+    .toc a { display: block; padding: 5px 8px; border-radius: 6px; font-size: 13.5px; color: var(--muted); }
+    .toc a:hover { background: var(--surface-alt); color: var(--text); text-decoration: none; }
+    .toc a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    main { flex: 1; min-width: 0; max-width: 880px; margin: 0 auto; padding: 24px 26px 60px; }
+    h1 { font-size: 27px; margin: 0 0 8px; line-height: 1.25; }
+    h2 { font-size: 19px; margin: 30px 0 10px; padding-bottom: 5px; border-bottom: 1px solid var(--border); }
+    .lead { color: var(--muted); margin: 0 0 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+    .controls-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .ctrl-grp { display: flex; align-items: center; gap: 6px; font-size: 13.5px; }
+
+    .callout { border-left: 4px solid var(--warn); background: var(--warn-bg); padding: 11px 14px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 14px; }
+    .callout.info { border-left-color: var(--accent); background: var(--accent-soft); }
+
+    .step-hd { display: flex; align-items: center; gap: 10px; }
+    .step-num {
+      width: 28px; height: 28px; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0;
+    }
+    .code-wrap { position: relative; margin: 10px 0; }
+    pre {
+      margin: 0; background: var(--code-bg); color: var(--code-ink); padding: 13px 66px 13px 14px;
+      border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.5;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      border: 1px solid var(--border);
+    }
+    code.i {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px;
+      background: var(--surface-alt); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border);
+    }
+    .copy-btn {
+      position: absolute; top: 8px; right: 8px; font: inherit; font-size: 12px; font-weight: 600;
+      cursor: pointer; background: #334155; color: #f8fafc; border: 1px solid #475569;
+      border-radius: 5px; padding: 3px 9px;
+    }
+    .copy-btn:hover { background: #475569; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin: 12px 0; }
+    .kpi { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; text-align: center; }
+    .kpi .val { font-size: 20px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .kpi .lbl { font-size: 12px; color: var(--muted); }
+
+    .prog-bar { height: 9px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); margin: 6px 0 10px; }
+    .prog-fill { height: 100%; width: 0; background: var(--ok); transition: width .2s ease; }
+    .chk { list-style: none; padding: 0; margin: 0; }
+    .chk li { display: flex; gap: 10px; padding: 6px 4px; border-bottom: 1px solid var(--surface-alt); }
+    .chk li:last-child { border-bottom: none; }
+    .chk input { margin-top: 4px; width: 16px; height: 16px; accent-color: var(--ok); cursor: pointer; }
+    .chk label { cursor: pointer; flex: 1; }
+    .chk input:checked + label { color: var(--muted); text-decoration: line-through; }
+
+    .table-wrap { overflow-x: auto; margin: 10px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--surface); }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: var(--surface-alt); font-weight: 600; }
+    details { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin: 8px 0; padding: 10px 14px; }
+    summary { font-weight: 600; cursor: pointer; }
+    footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+
+    @media (max-width: 860px) {
+      .badge { display: none; }
+      aside { position: fixed; left: 0; top: var(--header-h); z-index: 90; margin-left: calc(-1 * var(--sidebar-w)); box-shadow: 0 8px 20px rgba(0,0,0,.2); }
+      body.open aside { margin-left: 0; }
+      main { padding: 18px 16px 48px; }
+    }
+    @media print {
+      header, aside, .copy-btn, .no-print { display: none !important; }
+      main { max-width: 100%; padding: 0; }
+      pre { background: #f3f4f6 !important; color: #111 !important; white-space: pre-wrap; padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to main content</a>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+
+  <header>
+    <button type="button" class="btn" id="toc-btn" aria-expanded="true" aria-controls="sidebar">☰ TOC</button>
+    <div class="brand">GeneVenn <span>2.0</span></div>
+    <span class="badge">Method 4 • Podman / Docker</span>
+    <div class="spacer"></div>
+    <label for="theme-sel" class="sr-only">Theme</label>
+    <select id="theme-sel" class="sel" aria-label="Color theme">
+      <option value="light">Light</option>
+      <option value="paper">Soft Paper</option>
+      <option value="dark">Dark</option>
+    </select>
+    <button type="button" class="btn no-print" onclick="window.print()">Print</button>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" aria-label="Table of contents">
+      <div class="toc-hd">Method 4 — Containers</div>
+      <ul class="toc">
+        <li><a href="#top">Overview &amp; Settings</a></li>
+        <li><a href="#step1">1. Start Engine</a></li>
+        <li><a href="#step2">2. Download Source</a></li>
+        <li><a href="#step3">3. Build Non-Root Image</a></li>
+        <li><a href="#step4">4. Run on Localhost</a></li>
+        <li><a href="#step5">5. Verify App &amp; CSP</a></li>
+        <li><a href="#step6">6. Air-Gapped Transfer</a></li>
+        <li><a href="#step7">7. Stop &amp; Remove</a></li>
+        <li><a href="#check">Progress Checklist</a></li>
+        <li><a href="#trouble">Troubleshooting &amp; FAQ</a></li>
+      </ul>
+    </aside>
+
+    <main id="main" tabindex="-1">
+      <section id="top" class="sec">
+        <h1>Run GeneVenn 2.0 With Podman or Docker (Method 4)</h1>
+        <p class="lead">Isolated, reproducible container using <strong><code class="i">nginxinc/nginx-unprivileged:alpine</code></strong> (non-root UID <code class="i">101</code>, port <code class="i">8080</code>). Serves real HTTP security headers including <code class="i">Content-Security-Policy: connect-src 'none'</code>.</p>
+
+        <div class="card controls-bar no-print" aria-label="Customize commands">
+          <div class="ctrl-grp">
+            <strong>Engine:</strong>
+            <button type="button" class="btn toggle-btn eng-btn active" data-eng="podman" aria-pressed="true">Podman CLI</button>
+            <button type="button" class="btn toggle-btn eng-btn" data-eng="docker" aria-pressed="false">Docker</button>
+          </div>
+          <div class="ctrl-grp">
+            <strong>Source:</strong>
+            <button type="button" class="btn toggle-btn dl-btn active" data-dl="git" aria-pressed="true">Git Clone</button>
+            <button type="button" class="btn toggle-btn dl-btn" data-dl="zip" aria-pressed="false">Source ZIP</button>
+          </div>
+          <div class="ctrl-grp">
+            <label for="port-in"><strong>Host port:</strong></label>
+            <input id="port-in" class="ctrl-in port-in" type="number" min="1024" max="65535" value="8080" />
+          </div>
+        </div>
+
+        <div class="callout info">
+          <strong>Admin rights note:</strong> On <strong>Linux</strong>, rootless Podman often runs with zero root/admin privileges. On <strong>macOS</strong>, containers run inside a lightweight VM (<code class="i">podman machine</code> or Docker Desktop)—usually a one-time install (or user-space Homebrew <code class="i">brew install podman</code> if Homebrew is already set up without <code class="i">sudo</code>).
+        </div>
+      </section>
+
+      <section id="step1" class="sec">
+        <h2 class="step-hd"><span class="step-num">1</span> Verify &amp; Start the Container Engine</h2>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn">Copy</button>
+          <pre><code id="cmd-engine"></code></pre>
+        </div>
+        <p id="eng-note"></p>
+      </section>
+
+      <section id="step2" class="sec">
+        <h2 class="step-hd"><span class="step-num">2</span> Download the Repository Source</h2>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn">Copy</button>
+          <pre><code id="cmd-dl"></code></pre>
+        </div>
+      </section>
+
+      <section id="step3" class="sec">
+        <h2 class="step-hd"><span class="step-num">3</span> Build the Non-Root Container Image</h2>
+        <p>Stage 1 compiles <code class="i">dist/</code> with <code class="i">node:24-alpine</code>; Stage 2 copies only <code class="i">dist/</code> and <code class="i">nginx.conf</code> into <code class="i">nginxinc/nginx-unprivileged:alpine</code> (running as UID <code class="i">101</code>). <code class="i">.dockerignore</code> excludes <code class="i">node_modules/</code>, <code class="i">cli/node_modules</code>, <code class="i">mcp/node_modules</code>, and <code class="i">test-artifacts/</code>.</p>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn">Copy</button>
+          <pre><code id="cmd-build"></code></pre>
+        </div>
+      </section>
+
+      <section id="step4" class="sec">
+        <h2 class="step-hd"><span class="step-num">4</span> Run Strictly on Localhost (<code class="i">127.0.0.1</code>)</h2>
+        <p>Keep this terminal open while using GeneVenn 2.0 (<code class="i">--rm</code> removes the stopped container automatically on exit):</p>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn">Copy</button>
+          <pre><code id="cmd-run"></code></pre>
+        </div>
+      </section>
+
+      <section id="step5" class="sec">
+        <h2 class="step-hd"><span class="step-num">5</span> Verify App, <code class="i">/llms.txt</code> &amp; Real HTTP Security Headers</h2>
+        <p>In a <strong>second terminal</strong>, inspect the HTTP headers served by Nginx:</p>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn">Copy</button>
+          <pre><code id="cmd-curl"></code></pre>
+        </div>
+        <p>Expected headers: <code class="i">HTTP/1.1 200 OK</code>, <code class="i">connect-src 'none'</code>, <code class="i">X-Frame-Options: DENY</code>, <code class="i">X-Content-Type-Options: nosniff</code>, <code class="i">Referrer-Policy: no-referrer</code>, and <code class="i">Server: nginx</code> (no version leaked).</p>
+        <p>Open <code class="i" id="url-main">http://127.0.0.1:8080</code> → click <strong>Load Example → 3-set Cancer DEG</strong> and confirm:</p>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="val">141</div><div class="lbl">Total Union Genes</div></div>
+          <div class="kpi"><div class="val">20</div><div class="lbl">Core Overlap</div></div>
+          <div class="kpi"><div class="val">0.319</div><div class="lbl">B ∩ C Jaccard</div></div>
+          <div class="kpi"><div class="val">20,020×</div><div class="lbl">3-Way FE</div></div>
+        </div>
+      </section>
+
+      <section id="step6" class="sec">
+        <h2 class="step-hd"><span class="step-num">6</span> Optional: Air-Gapped Transfer (USB / Offline Lab Machine)</h2>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn">Copy</button>
+          <pre><code id="cmd-airgap"></code></pre>
+        </div>
+      </section>
+
+      <section id="step7" class="sec">
+        <h2 class="step-hd"><span class="step-num">7</span> Stop &amp; Clean Up</h2>
+        <p>Press <strong><code class="i">Ctrl + C</code></strong> in the container terminal, then remove the test clone and image:</p>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn">Copy</button>
+          <pre><code id="cmd-clean"></code></pre>
+        </div>
+      </section>
+
+      <section id="check" class="sec">
+        <h2>Interactive Checklist</h2>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <strong id="prog-txt">0 / 6 completed</strong>
+            <button type="button" class="btn no-print" id="reset-chk">Reset</button>
+          </div>
+          <div class="prog-bar" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+          <ul class="chk" id="chk-list">
+            <li><input type="checkbox" id="k1" /><label for="k1">Container engine running (<code class="i">podman</code> or <code class="i">docker</code>)</label></li>
+            <li><input type="checkbox" id="k2" /><label for="k2">Built <code class="i">genevenn2:local</code> image cleanly</label></li>
+            <li><input type="checkbox" id="k3" /><label for="k3">Started container bound strictly to <code class="i">127.0.0.1</code></label></li>
+            <li><input type="checkbox" id="k4" /><label for="k4">Verified <code class="i">connect-src 'none'</code> &amp; security headers via <code class="i">curl -sI</code></label></li>
+            <li><input type="checkbox" id="k5" /><label for="k5">Verified UI (<code class="i">141 / 20 / 0.319 / 20,020×</code>) &amp; <code class="i">/llms.txt</code></label></li>
+            <li><input type="checkbox" id="k6" /><label for="k6">Confirmed 0 external calls in DevTools Network tab</label></li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="trouble" class="sec">
+        <h2>Troubleshooting &amp; FAQ</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td><code class="i">Cannot connect to Podman</code> (macOS)</td><td>Linux VM not started</td><td>Run <code class="i">podman machine init</code> (first time), then <code class="i">podman machine start</code>.</td></tr>
+              <tr><td>Port <span id="t-port">8080</span> already in use</td><td>Another service owns that host port</td><td>Change <strong>Host port</strong> above (e.g., <code class="i">8090</code>); container port stays <code class="i">8080</code>.</td></tr>
+              <tr><td>Build fails on <code class="i">npm ci</code> inside image</td><td>Old lockfile</td><td>Pull latest repo (contains complete <code class="i">package-lock.json</code> + <code class="i">xlsx-0.20.3.tgz</code>).</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <details>
+          <summary>Why is Podman CLI alone enough (no Podman Desktop needed)?</summary>
+          <p>GeneVenn 2.0 is a single static container—<code class="i">podman build</code>, <code class="i">podman run</code>, and <code class="i">podman save</code> handle the entire lifecycle cleanly from the terminal.</p>
+        </details>
+      </section>
+
+      <footer>
+        <strong>GeneVenn 2.0</strong> — Method 4 Offline Podman / Docker Guide &bull; Zero cookies, zero analytics, zero runtime network calls. Original citation: Pirooznia M, Nagarajan V, Deng Y. <em>Bioinformation</em>. 2007;1(10):420–422. doi:10.6026/97320630001420.
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      var eng = 'podman', dl = 'git';
+      function announce(m) { var el = document.getElementById('live'); el.textContent = ''; setTimeout(function () { el.textContent = m; }, 20); }
+      function update() {
+        var p = parseInt(document.getElementById('port-in').value, 10);
+        var port = (!isNaN(p) && p >= 1024 && p <= 65535) ? p : 8080;
+        var url = 'http://127.0.0.1:' + port;
+
+        if (eng === 'podman') {
+          document.getElementById('cmd-engine').textContent =
+            'podman --version\n# macOS only (first time, then start VM):\npodman machine init\npodman machine start';
+          document.getElementById('eng-note').innerHTML = 'On Linux, skip <code class="i">podman machine</code>—rootless Podman runs directly.';
+        } else {
+          document.getElementById('cmd-engine').textContent = 'docker --version\ndocker info >/dev/null && echo "Docker daemon ready"';
+          document.getElementById('eng-note').innerHTML = 'Ensure Docker Desktop (macOS/Windows) or Docker daemon (Linux) is running.';
+        }
+        document.getElementById('cmd-dl').textContent = dl === 'git'
+          ? 'mkdir -p ~/dev-m4 && cd ~/dev-m4\ngit clone https://github.com/genevenn/genevenn.github.io.git\ncd genevenn.github.io'
+          : '# First download Code -> Download ZIP from GitHub\nmkdir -p ~/dev-m4\nunzip -o ~/Downloads/genevenn.github.io-main.zip -d ~/dev-m4\nmv ~/dev-m4/genevenn.github.io-main ~/dev-m4/genevenn.github.io\ncd ~/dev-m4/genevenn.github.io';
+        document.getElementById('cmd-build').textContent = eng + ' build -t genevenn2:local .';
+        document.getElementById('cmd-run').textContent = eng + ' run --rm -p 127.0.0.1:' + port + ':8080 genevenn2:local';
+        document.getElementById('cmd-curl').textContent =
+          'curl -sI ' + url + ' | grep -iE "HTTP/|content-security-policy|x-frame-options|x-content-type-options|referrer-policy|server:"\ncurl -s ' + url + '/llms.txt | head -n 5';
+        document.getElementById('cmd-airgap').textContent =
+          '# Export on connected computer:\n' + eng + ' save -o genevenn2.tar genevenn2:local\n\n# Load & run on offline air-gapped computer:\n' + eng + ' load -i genevenn2.tar\n' + eng + ' run --rm -p 127.0.0.1:' + port + ':8080 genevenn2:local';
+        document.getElementById('cmd-clean').textContent =
+          'cd ~\nrm -rf ~/dev-m4\n' + eng + ' rmi genevenn2:local' + (eng === 'podman' ? '\n# macOS optional: stop VM\n# podman machine stop' : '');
+        document.getElementById('url-main').textContent = url;
+        document.getElementById('t-port').textContent = String(port);
+      }
+      document.querySelectorAll('.eng-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('.eng-btn').forEach(function (x) { x.classList.remove('active'); x.setAttribute('aria-pressed', 'false'); });
+          b.classList.add('active'); b.setAttribute('aria-pressed', 'true'); eng = b.getAttribute('data-eng'); update(); announce('Switched to ' + eng);
+        });
+      });
+      document.querySelectorAll('.dl-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('.dl-btn').forEach(function (x) { x.classList.remove('active'); x.setAttribute('aria-pressed', 'false'); });
+          b.classList.add('active'); b.setAttribute('aria-pressed', 'true'); dl = b.getAttribute('data-dl'); update(); announce('Switched source mode');
+        });
+      });
+      document.getElementById('port-in').addEventListener('input', update);
+      update();
+
+      document.getElementById('theme-sel').addEventListener('change', function (e) { document.documentElement.setAttribute('data-theme', e.target.value); });
+      var tocBtn = document.getElementById('toc-btn');
+      tocBtn.addEventListener('click', function () {
+        if (window.innerWidth <= 860) {
+          var o = document.body.classList.toggle('open'); tocBtn.setAttribute('aria-expanded', String(o));
+        } else {
+          var c = document.body.classList.toggle('collapsed'); tocBtn.setAttribute('aria-expanded', String(!c));
+        }
+      });
+      document.querySelectorAll('#sidebar a').forEach(function (a) {
+        a.addEventListener('click', function () { if (window.innerWidth <= 860) { document.body.classList.remove('open'); tocBtn.setAttribute('aria-expanded', 'false'); } });
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && document.body.classList.contains('open')) { document.body.classList.remove('open'); tocBtn.setAttribute('aria-expanded', 'false'); }
+      });
+      function fallbackCopy(txt, cb) {
+        var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta); cb();
+      }
+      document.querySelectorAll('.copy-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var txt = btn.parentElement.querySelector('pre code').textContent;
+          function ok() { var old = btn.textContent; btn.textContent = 'Copied'; announce('Copied'); setTimeout(function () { btn.textContent = old; }, 1300); }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(ok).catch(function () { fallbackCopy(txt, ok); });
+          } else { fallbackCopy(txt, ok); }
+        });
+      });
+      var boxes = document.querySelectorAll('#chk-list input[type="checkbox"]');
+      function updChk() {
+        var n = 0; boxes.forEach(function (b) { if (b.checked) n++; });
+        document.getElementById('prog-txt').textContent = n + ' / ' + boxes.length + ' completed';
+        document.getElementById('prog-fill').style.width = ((n / boxes.length) * 100) + '%';
+        document.getElementById('prog-bar').setAttribute('aria-valuenow', String(n));
+      }
+      boxes.forEach(function (b) { b.addEventListener('change', updChk); });
+      document.getElementById('reset-chk').addEventListener('click', function () { boxes.forEach(function (b) { b.checked = false; }); updChk(); announce('Checklist reset'); });
+      var links = Array.prototype.slice.call(document.querySelectorAll('#sidebar a'));
+      var secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) {
+              links.forEach(function (a) { a.classList.remove('active'); });
+              var m = document.querySelector('#sidebar a[href="#' + en.target.id + '"]');
+              if (m) m.classList.add('active');
+            }
+          });
+        }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+        secs.forEach(function (s) { io.observe(s); });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -72,13 +72,13 @@ describe('Local / Offline Installation Files, README & Interactive Tutorial Guid
     expect(workflow).toContain('genevenn2-dist.zip');
   });
 
-  it('includes complete 3-method Local / Offline Installation Guide in README.md', () => {
+  it('includes complete local Local / Offline Installation Guide in README.md', () => {
     const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
     expect(readme).toContain('Local / Offline Personal Installation Guide');
     expect(readme).toContain('Why not double-click `index.html`');
     expect(readme).toContain('python3 -m http.server 8000 --bind 127.0.0.1');
     expect(readme).toContain('py -3 -m http.server 8000 --bind 127.0.0.1');
-    expect(readme).toContain('conda create -n genevenn -c conda-forge nodejs=20 git -y');
+    expect(readme).toContain('conda create -n genevenn -c conda-forge nodejs=24 git -y');
     expect(readme).toContain('npx vite preview --host 127.0.0.1 --port 4173');
     expect(readme).toContain('docker run --rm -p 127.0.0.1:8080:8080 genevenn2:local');
     expect(readme).toContain('podman run --rm -p 127.0.0.1:8080:8080 genevenn2:local');

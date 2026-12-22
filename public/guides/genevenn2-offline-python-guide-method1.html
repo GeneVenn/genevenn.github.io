@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';" />
+  <title>GeneVenn 2.0 — Easy Offline Setup Guide (Python)</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+      --text: #0f172a; --muted: #475569; --border: #cbd5e1;
+      --accent: #0072b2; --accent-soft: #e0f2fe; --accent-ink: #ffffff;
+      --ok: #007a59; --ok-bg: #ecfdf5; --warn: #92400e; --warn-bg: #fffbeb;
+      --code-bg: #0f172a; --code-ink: #e2e8f0;
+      --header-h: 58px; --sidebar-w: 245px;
+    }
+    html[data-theme="paper"] {
+      --bg: #f6f3ec; --surface: #fcfaf5; --surface-alt: #ece6da;
+      --text: #1f2937; --muted: #57534e; --border: #d6cfc2;
+      --accent: #0f5c8a; --accent-soft: #e3eef5; --code-bg: #1e242b;
+    }
+    html[data-theme="dark"] {
+      --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+      --text: #f1f5f9; --muted: #94a3b8; --border: #334155;
+      --accent: #38bdf8; --accent-soft: #0c4a6e; --accent-ink: #082f49;
+      --ok: #34d399; --ok-bg: #064e3b; --warn: #fbbf24; --warn-bg: #451a03;
+      --code-bg: #020617;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 16px); }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+    body {
+      margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; font-size: 15px;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .skip { position: absolute; left: -9999px; top: 8px; z-index: 999; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: 6px; font-weight: 600; }
+    .skip:focus { left: 10px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+    header {
+      position: sticky; top: 0; z-index: 100; height: var(--header-h);
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px; padding: 0 16px;
+    }
+    .brand { font-weight: 700; white-space: nowrap; }
+    .brand span { color: var(--accent); }
+    .badge {
+      font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+      background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); white-space: nowrap;
+    }
+    .spacer { flex: 1; }
+    button.btn, select.sel, input.port-in {
+      font: inherit; font-size: 13px; background: var(--surface-alt); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px;
+    }
+    button.btn { cursor: pointer; font-weight: 500; white-space: nowrap; }
+    button.btn:hover { border-color: var(--accent); }
+    button.os-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+
+    .layout { display: flex; min-height: calc(100vh - var(--header-h)); }
+    aside {
+      width: var(--sidebar-w); flex-shrink: 0; position: sticky; top: var(--header-h);
+      height: calc(100vh - var(--header-h)); overflow-y: auto;
+      background: var(--surface); border-right: 1px solid var(--border); padding: 14px 10px;
+      transition: margin-left 0.16s ease;
+    }
+    body.collapsed aside { margin-left: calc(-1 * var(--sidebar-w)); }
+    .toc-hd { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; margin: 10px 8px 6px; }
+    .toc { list-style: none; padding: 0; margin: 0; }
+    .toc a { display: block; padding: 5px 8px; border-radius: 6px; font-size: 13.5px; color: var(--muted); }
+    .toc a:hover { background: var(--surface-alt); color: var(--text); text-decoration: none; }
+    .toc a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    main { flex: 1; min-width: 0; max-width: 860px; margin: 0 auto; padding: 24px 26px 60px; }
+    h1 { font-size: 27px; margin: 0 0 8px; line-height: 1.25; }
+    h2 { font-size: 19px; margin: 30px 0 10px; padding-bottom: 5px; border-bottom: 1px solid var(--border); }
+    .lead { color: var(--muted); margin: 0 0 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+    .controls-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .ctrl-grp { display: flex; align-items: center; gap: 6px; font-size: 13.5px; }
+    input.port-in { width: 76px; text-align: center; font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+    .callout { border-left: 4px solid var(--warn); background: var(--warn-bg); padding: 11px 14px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 14px; }
+    .callout.info { border-left-color: var(--accent); background: var(--accent-soft); }
+
+    .step-hd { display: flex; align-items: center; gap: 10px; }
+    .step-num {
+      width: 28px; height: 28px; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0;
+    }
+    .code-wrap { position: relative; margin: 10px 0; }
+    pre {
+      margin: 0; background: var(--code-bg); color: var(--code-ink); padding: 13px 66px 13px 14px;
+      border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.5;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      border: 1px solid var(--border);
+    }
+    code.i {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px;
+      background: var(--surface-alt); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border);
+    }
+    .copy-btn {
+      position: absolute; top: 8px; right: 8px; font: inherit; font-size: 12px; font-weight: 600;
+      cursor: pointer; background: #334155; color: #f8fafc; border: 1px solid #475569;
+      border-radius: 5px; padding: 3px 9px;
+    }
+    .copy-btn:hover { background: #475569; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin: 12px 0; }
+    .kpi { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; text-align: center; }
+    .kpi .val { font-size: 20px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .kpi .lbl { font-size: 12px; color: var(--muted); }
+
+    .prog-bar { height: 9px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); margin: 6px 0 10px; }
+    .prog-fill { height: 100%; width: 0; background: var(--ok); transition: width .2s ease; }
+    .chk { list-style: none; padding: 0; margin: 0; }
+    .chk li { display: flex; gap: 10px; padding: 6px 4px; border-bottom: 1px solid var(--surface-alt); }
+    .chk li:last-child { border-bottom: none; }
+    .chk input { margin-top: 4px; width: 16px; height: 16px; accent-color: var(--ok); cursor: pointer; }
+    .chk label { cursor: pointer; flex: 1; }
+    .chk input:checked + label { color: var(--muted); text-decoration: line-through; }
+
+    .table-wrap { overflow-x: auto; margin: 10px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--surface); }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: var(--surface-alt); font-weight: 600; }
+
+    details { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin: 8px 0; padding: 10px 14px; }
+    summary { font-weight: 600; cursor: pointer; }
+    footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+
+    @media (max-width: 860px) {
+      .badge { display: none; }
+      aside { position: fixed; left: 0; top: var(--header-h); z-index: 90; margin-left: calc(-1 * var(--sidebar-w)); box-shadow: 0 8px 20px rgba(0,0,0,.2); }
+      body.open aside { margin-left: 0; }
+      main { padding: 18px 16px 48px; }
+    }
+    @media print {
+      header, aside, .copy-btn, .no-print { display: none !important; }
+      main { max-width: 100%; padding: 0; }
+      pre { background: #f3f4f6 !important; color: #111 !important; white-space: pre-wrap; padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to main content</a>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+
+  <header>
+    <button type="button" class="btn" id="toc-btn" aria-expanded="true" aria-controls="sidebar">☰ TOC</button>
+    <div class="brand">GeneVenn <span>2.0</span></div>
+    <span class="badge">Zero Admin • Offline Guide</span>
+    <div class="spacer"></div>
+    <label for="theme-sel" class="sr-only">Theme</label>
+    <select id="theme-sel" class="sel" aria-label="Color theme">
+      <option value="light">Light</option>
+      <option value="paper">Soft Paper</option>
+      <option value="dark">Dark</option>
+    </select>
+    <button type="button" class="btn no-print" onclick="window.print()">Print</button>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" aria-label="Table of contents">
+      <div class="toc-hd">End-User Setup</div>
+      <ul class="toc">
+        <li><a href="#top">Overview &amp; Settings</a></li>
+        <li><a href="#step1">1. Download dist.zip</a></li>
+        <li><a href="#step2">2. Unzip Folder</a></li>
+        <li><a href="#step3">3. Start Local Server</a></li>
+        <li><a href="#step4">4. Open in Browser</a></li>
+        <li><a href="#step5">5. Verify Results</a></li>
+        <li><a href="#step6">6. Stop / Update / Remove</a></li>
+        <li><a href="#check">Progress Checklist</a></li>
+        <li><a href="#trouble">Troubleshooting &amp; FAQ</a></li>
+      </ul>
+    </aside>
+
+    <main id="main" tabindex="-1">
+      <section id="top" class="sec">
+        <h1>Run GeneVenn 2.0 Locally (Python — No Admin Needed)</h1>
+        <p class="lead">Run <strong>GeneVenn 2.0</strong> completely offline on your computer in ~2 minutes. No admin rights, no Node.js, no Docker, and no Git required—just any modern browser and Python 3.</p>
+
+        <div class="card controls-bar no-print" aria-label="Customize commands">
+          <div class="ctrl-grp">
+            <strong>Your computer:</strong>
+            <button type="button" class="btn os-btn active" data-os="unix" aria-pressed="true">macOS / Linux</button>
+            <button type="button" class="btn os-btn" data-os="win" aria-pressed="false">Windows PowerShell</button>
+          </div>
+          <div class="ctrl-grp">
+            <label for="port-in"><strong>Local port:</strong></label>
+            <input id="port-in" class="port-in" type="number" min="1024" max="65535" value="8000" />
+          </div>
+        </div>
+
+        <div class="callout info">
+          <strong>Privacy guarantee:</strong> Every calculation runs inside your browser, zero data leaves your device, and the Python command binds strictly to <code class="i">127.0.0.1</code>—so no other computer on your Wi-Fi or lab network can access it.
+        </div>
+      </section>
+
+      <section id="step1" class="sec">
+        <h2 class="step-hd"><span class="step-num">1</span> Download <code class="i">genevenn2-dist.zip</code></h2>
+        <ol>
+          <li>Open <a href="https://github.com/genevenn/genevenn.github.io/releases/latest" target="_blank" rel="noopener noreferrer"><strong>https://github.com/genevenn/genevenn.github.io/releases/latest</strong></a>.</li>
+          <li>Scroll to <strong>Assets</strong> and click <strong><code class="i">genevenn2-dist.zip</code></strong> to save it to your <code class="i">Downloads</code> folder.</li>
+        </ol>
+        <div class="callout">
+          <strong>Important:</strong> Download <strong><code class="i">genevenn2-dist.zip</code></strong> only. Do <strong>NOT</strong> download <code class="i">Source code (zip)</code> or click <code class="i">Code → Download ZIP</code>—those contain raw TypeScript source files (<code class="i">/src/main.tsx</code>) that browsers cannot run directly.
+        </div>
+      </section>
+
+      <section id="step2" class="sec">
+        <h2 class="step-hd"><span class="step-num">2</span> Unzip the Downloaded File</h2>
+        <p>Run this in <span class="os-app">Terminal</span> to extract cleanly into a <code class="i">genevenn2</code> folder in your home directory (or double-click the zip file to extract it):</p>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn">Copy</button>
+          <pre><code id="cmd-unzip"></code></pre>
+        </div>
+        <p><strong>Check the folder contents:</strong> You should see <strong><code class="i">index.html</code></strong>, <strong><code class="i">llms.txt</code></strong>, and <strong><code class="i">assets/</code></strong> (and <strong>no</strong> <code class="i">src/</code> folder). If you see a single folder named <code class="i">dist</code>, run <code class="i">cd dist</code>.</p>
+      </section>
+
+      <section id="step3" class="sec">
+        <h2 class="step-hd"><span class="step-num">3</span> Start the Private Local Server</h2>
+        <p>Keep this <span class="os-app">Terminal</span> window open while using GeneVenn 2.0:</p>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn">Copy</button>
+          <pre><code id="cmd-serve"></code></pre>
+        </div>
+        <p>Expected message: <code class="i" id="serve-msg">Serving HTTP on 127.0.0.1 port 8000 (http://127.0.0.1:8000/) ...</code></p>
+      </section>
+
+      <section id="step4" class="sec">
+        <h2 class="step-hd"><span class="step-num">4</span> Open GeneVenn 2.0 in Your Browser</h2>
+        <p>Open Chrome, Safari, Edge, or Firefox and navigate to:</p>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn">Copy</button>
+          <pre><code id="cmd-url">http://127.0.0.1:8000</code></pre>
+        </div>
+        <p>This works even with <strong>Wi-Fi turned completely OFF</strong>.</p>
+      </section>
+
+      <section id="step5" class="sec">
+        <h2 class="step-hd"><span class="step-num">5</span> Verify Everything Works</h2>
+        <p>Click <strong>Load Example → 3-set Cancer DEG</strong> in the top bar and confirm these exact values under <strong>Deep Set Overlap Statistics</strong>:</p>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="val">141</div><div class="lbl">Total Union Genes</div></div>
+          <div class="kpi"><div class="val">20</div><div class="lbl">Core Overlap (A ∩ B ∩ C)</div></div>
+          <div class="kpi"><div class="val">0.319</div><div class="lbl">B ∩ C Jaccard Index</div></div>
+          <div class="kpi"><div class="val">20,020×</div><div class="lbl">3-Way Fold Enrichment</div></div>
+        </div>
+        <ol>
+          <li>Click the number <strong><code class="i">20</code></strong> in the Venn diagram to confirm the <strong>Overlap Gene List popup</strong> opens with Copy buttons.</li>
+          <li>Visit <code class="i" id="llms-url">http://127.0.0.1:8000/llms.txt</code> to verify the reference file loads cleanly.</li>
+          <li><em>Optional privacy check:</em> Open <strong>DevTools → Network</strong>, reload, switch tabs/themes, and confirm <strong>0 external requests</strong>.</li>
+        </ol>
+      </section>
+
+      <section id="step6" class="sec">
+        <h2 class="step-hd"><span class="step-num">6</span> Stop, Launch Again, Update, or Uninstall</h2>
+        <ul>
+          <li><strong>Stop:</strong> Click the <span class="os-app">Terminal</span> window and press <strong><code class="i">Ctrl + C</code></strong>.</li>
+          <li><strong>Launch again later:</strong> Repeat <strong>Steps 3 &amp; 4</strong> (no need to re-download).</li>
+          <li><strong>Update:</strong> Delete the <code class="i">genevenn2</code> folder and repeat Steps 1–3 with the newest <code class="i">genevenn2-dist.zip</code>.</li>
+          <li><strong>Uninstall completely:</strong> Stop with <code class="i">Ctrl + C</code> and delete the <code class="i">genevenn2</code> folder (plus the zip in <code class="i">Downloads</code>).</li>
+        </ul>
+      </section>
+
+      <section id="check" class="sec">
+        <h2>Interactive Checklist</h2>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <strong id="prog-txt">0 / 6 completed</strong>
+            <button type="button" class="btn no-print" id="reset-chk">Reset</button>
+          </div>
+          <div class="prog-bar" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+          <ul class="chk" id="chk-list">
+            <li><input type="checkbox" id="k1" /><label for="k1">Downloaded <code class="i">genevenn2-dist.zip</code> (not Source code zip)</label></li>
+            <li><input type="checkbox" id="k2" /><label for="k2">Confirmed <code class="i">index.html</code>, <code class="i">llms.txt</code>, and <code class="i">assets/</code> exist inside folder</label></li>
+            <li><input type="checkbox" id="k3" /><label for="k3">Started Python server bound to <code class="i">127.0.0.1</code></label></li>
+            <li><input type="checkbox" id="k4" /><label for="k4">Opened app and verified 3-set example (<code class="i">141 / 20 / 0.319 / 20,020×</code>)</label></li>
+            <li><input type="checkbox" id="k5" /><label for="k5">Clicked <code class="i">20</code> in Venn diagram and checked popup + <code class="i">/llms.txt</code></label></li>
+            <li><input type="checkbox" id="k6" /><label for="k6">Confirmed 0 external calls in DevTools Network tab</label></li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="trouble" class="sec">
+        <h2>Troubleshooting &amp; FAQ</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Problem</th><th>Cause</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>Blank white page; log shows <code class="i">GET /src/main.tsx</code></td><td>Downloaded <code class="i">Source code (zip)</code> instead of <code class="i">genevenn2-dist.zip</code></td><td>Download <code class="i">genevenn2-dist.zip</code> from <strong>Releases → Assets</strong> (Step 1).</td></tr>
+              <tr><td><code class="i">Address already in use</code></td><td>Another program uses port <span id="t-port">8000</span></td><td>Change the <strong>Local port</strong> box at the top (e.g. <code class="i">8081</code>) and re-run Step 3.</td></tr>
+              <tr><td>Windows opens Microsoft Store on <code class="i">python3</code></td><td>Windows alias shortcut</td><td>Use <code class="i">py -3 -m http.server ...</code> (select <strong>Windows PowerShell</strong> at top).</td></tr>
+              <tr><td>Browser lists folder contents instead of opening app</td><td>Terminal is one folder above <code class="i">index.html</code></td><td>Run <code class="i">cd dist</code> and re-run Step 3.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <details>
+          <summary>Why can’t I just double-click index.html?</summary>
+          <p>Modern browsers block ES module JavaScript (<code class="i">&lt;script type="module"&gt;</code>) over <code class="i">file://</code> links for security. Python’s built-in server provides local HTTP on <code class="i">127.0.0.1</code> only—still 100% offline with zero data leaving your computer.</p>
+        </details>
+        <details>
+          <summary>What if Python is not installed on my computer?</summary>
+          <p>Try the Conda/Mamba or <code class="i">nvm</code> Node.js source setup (Method 2/3 in the repository README), or ask IT for a pre-installed Podman/Docker option (Method 4)—none require admin rights to run GeneVenn 2.0.</p>
+        </details>
+      </section>
+
+      <footer>
+        <strong>GeneVenn 2.0</strong> — Offline Python Setup Guide &bull; Zero cookies, zero analytics, zero network calls. Original citation: Pirooznia M, Nagarajan V, Deng Y. <em>Bioinformation</em>. 2007;1(10):420–422. doi:10.6026/97320630001420.
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      var os = 'unix';
+      var port = 8000;
+      function announce(m) {
+        var el = document.getElementById('live');
+        el.textContent = '';
+        setTimeout(function () { el.textContent = m; }, 20);
+      }
+      function updateCommands() {
+        var p = parseInt(document.getElementById('port-in').value, 10);
+        port = (!isNaN(p) && p >= 1024 && p <= 65535) ? p : 8000;
+        var url = 'http://127.0.0.1:' + port;
+        if (os === 'unix') {
+          document.getElementById('cmd-unzip').textContent =
+            'mkdir -p ~/genevenn2\nunzip -o ~/Downloads/genevenn2-dist.zip -d ~/genevenn2\ncd ~/genevenn2\nls -la';
+          document.getElementById('cmd-serve').textContent =
+            'python3 -m http.server ' + port + ' --bind 127.0.0.1';
+          document.querySelectorAll('.os-app').forEach(function (e) { e.textContent = 'Terminal'; });
+        } else {
+          document.getElementById('cmd-unzip').textContent =
+            'Expand-Archive -Path "$HOME\\Downloads\\genevenn2-dist.zip" -DestinationPath "$HOME\\genevenn2" -Force\ncd "$HOME\\genevenn2"\ndir';
+          document.getElementById('cmd-serve').textContent =
+            'py -3 -m http.server ' + port + ' --bind 127.0.0.1';
+          document.querySelectorAll('.os-app').forEach(function (e) { e.textContent = 'PowerShell'; });
+        }
+        document.getElementById('cmd-url').textContent = url;
+        document.getElementById('llms-url').textContent = url + '/llms.txt';
+        document.getElementById('serve-msg').textContent =
+          'Serving HTTP on 127.0.0.1 port ' + port + ' (' + url + '/) ...';
+        document.getElementById('t-port').textContent = String(port);
+      }
+      document.querySelectorAll('.os-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('.os-btn').forEach(function (x) {
+            x.classList.remove('active'); x.setAttribute('aria-pressed', 'false');
+          });
+          b.classList.add('active'); b.setAttribute('aria-pressed', 'true');
+          os = b.getAttribute('data-os'); updateCommands(); announce('Switched to ' + b.textContent);
+        });
+      });
+      document.getElementById('port-in').addEventListener('input', updateCommands);
+      updateCommands();
+
+      document.getElementById('theme-sel').addEventListener('change', function (e) {
+        document.documentElement.setAttribute('data-theme', e.target.value);
+      });
+      var tocBtn = document.getElementById('toc-btn');
+      tocBtn.addEventListener('click', function () {
+        if (window.innerWidth <= 860) {
+          var o = document.body.classList.toggle('open');
+          tocBtn.setAttribute('aria-expanded', String(o));
+        } else {
+          var c = document.body.classList.toggle('collapsed');
+          tocBtn.setAttribute('aria-expanded', String(!c));
+        }
+      });
+      document.querySelectorAll('#sidebar a').forEach(function (a) {
+        a.addEventListener('click', function () {
+          if (window.innerWidth <= 860) { document.body.classList.remove('open'); tocBtn.setAttribute('aria-expanded', 'false'); }
+        });
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && document.body.classList.contains('open')) {
+          document.body.classList.remove('open'); tocBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      function fallbackCopy(txt, cb) {
+        var ta = document.createElement('textarea');
+        ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta); cb();
+      }
+      document.querySelectorAll('.copy-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var txt = btn.parentElement.querySelector('pre code').textContent;
+          function ok() {
+            var old = btn.textContent; btn.textContent = 'Copied'; announce('Copied');
+            setTimeout(function () { btn.textContent = old; }, 1300);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(ok).catch(function () { fallbackCopy(txt, ok); });
+          } else { fallbackCopy(txt, ok); }
+        });
+      });
+
+      var boxes = document.querySelectorAll('#chk-list input[type="checkbox"]');
+      function updChk() {
+        var n = 0; boxes.forEach(function (b) { if (b.checked) n++; });
+        document.getElementById('prog-txt').textContent = n + ' / ' + boxes.length + ' completed';
+        document.getElementById('prog-fill').style.width = ((n / boxes.length) * 100) + '%';
+        document.getElementById('prog-bar').setAttribute('aria-valuenow', String(n));
+      }
+      boxes.forEach(function (b) { b.addEventListener('change', updChk); });
+      document.getElementById('reset-chk').addEventListener('click', function () {
+        boxes.forEach(function (b) { b.checked = false; }); updChk(); announce('Checklist reset');
+      });
+
+      var links = Array.prototype.slice.call(document.querySelectorAll('#sidebar a'));
+      var secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) {
+              links.forEach(function (a) { a.classList.remove('active'); });
+              var m = document.querySelector('#sidebar a[href="#' + en.target.id + '"]');
+              if (m) m.classList.add('active');
+            }
+          });
+        }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+        secs.forEach(function (s) { io.observe(s); });
+      }
+    })();
+  </script>
+</body>
+</html>

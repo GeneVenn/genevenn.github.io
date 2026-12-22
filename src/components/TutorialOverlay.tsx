@@ -34,6 +34,14 @@ const TOC_ITEMS = [
   { id: 'guide-cli-mcp-llm', label: '9. CLI, MCP Server & LLM Guide' },
 ];
 
+const OFFLINE_GUIDES = [
+  { href: './guides/genevenn2-offline-python-guide-method1.html', label: 'Method 1: Pre-built genevenn2-dist.zip + Python (No Node, No Admin)' },
+  { href: './guides/genevenn2-offline-conda-guide-method2.html', label: 'Method 2: Source + Conda/Mamba + Node 24 LTS' },
+  { href: './guides/genevenn2-offline-nvm-guide-method3.html', label: 'Method 3: Source + nvm / Portable Node ZIP' },
+  { href: './guides/genevenn2-offline-container-guide-method4.html', label: 'Method 4: Podman / Docker Container (with HTTP CSP check)' },
+  { href: './guides/genevenn2-offline-cli-mcp-guide-method5.html', label: 'Method 5: CLI & Local stdio MCP Server (ChatGPT Desktop, Codex, Claude, Cursor, VS Code)' },
+];
+
 interface CommandBlockProps {
   id: string;
   label: string;
@@ -471,6 +479,23 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
               </p>
             </div>
 
+            <div className="space-y-2" aria-labelledby="offline-guides-title">
+              <h3 id="offline-guides-title" className="text-sm font-semibold gv-text">
+                Interactive Step-by-Step Offline Guides (Methods 1–5)
+              </h3>
+              <p className="text-xs gv-text-muted">Each guide opens in a new tab.</p>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {OFFLINE_GUIDES.map(({ href, label }) => (
+                  <li key={href} className="min-w-0">
+                    <a href={href} target="_blank" rel="noopener noreferrer"
+                      className="block h-full p-3 border gv-border rounded-md gv-surface-alt gv-accent-text underline underline-offset-2 text-xs focus-visible:outline-none gv-ring">
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
             {/* Comparison Quick Table */}
             <div className="overflow-x-auto border gv-border rounded-md">
               <table className="w-full text-left border-collapse text-xs">
@@ -495,7 +520,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
                     <td className="py-2 px-2.5">No</td>
                   </tr>
                   <tr>
-                    <th scope="row" className="py-2 px-2.5 font-semibold gv-text">2. Source (Conda/nvm)</th>
+                    <th scope="row" className="py-2 px-2.5 font-semibold gv-text">2–3. Source (Conda/nvm)</th>
                     <td className="py-2 px-2.5 font-medium text-emerald-700 dark:text-emerald-400">No</td>
                     <td className="py-2 px-2.5">Bioinformatics users, tests, edits</td>
                     <td className="py-2 px-2.5 whitespace-nowrap">~3–5 min</td>
@@ -503,7 +528,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
                     <td className="py-2 px-2.5">Yes</td>
                   </tr>
                   <tr>
-                    <th scope="row" className="py-2 px-2.5 font-semibold gv-text">3. Docker / Podman</th>
+                    <th scope="row" className="py-2 px-2.5 font-semibold gv-text">4. Docker / Podman</th>
                     <td className="py-2 px-2.5">No (rootless Podman)</td>
                     <td className="py-2 px-2.5">Isolated container + HTTP CSP</td>
                     <td className="py-2 px-2.5 whitespace-nowrap">~2–4 min</td>
@@ -525,7 +550,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
                 </span>
               </div>
               <p className="text-xs sm:text-sm">
-                <strong>Prerequisite:</strong> Python 3. Download <code className="font-mono gv-text">genevenn2-dist.zip</code> from{' '}
+                <strong>Prerequisite:</strong> Python 3. Download <code className="font-mono gv-text">genevenn2-dist.zip</code> from Releases → Assets at{' '}
                 <a
                   href="https://github.com/genevenn/genevenn.github.io/releases"
                   target="_blank"
@@ -534,7 +559,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
                 >
                   github.com/genevenn/genevenn.github.io/releases
                 </a>{' '}
-                (or unzip a saved <code className="font-mono gv-text">dist/</code> folder), then serve locally:
+                <strong>Choose genevenn2-dist.zip, NOT Source code (zip) or Code → Download ZIP.</strong> (Or unzip a saved <code className="font-mono gv-text">dist/</code> folder), then serve locally:
               </p>
               <CommandBlock
                 id="m1-unix"
@@ -559,29 +584,32 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
             <div className="space-y-2.5 pt-2 border-t gv-border">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-sm sm:text-base font-semibold gv-text">
-                  Method 2 — Build from Source with Node.js (Conda or nvm)
+                  Methods 2–3 — Build from Source with Node.js (Conda or nvm)
                 </h3>
                 <span className="inline-flex items-center px-2 py-0.5 text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 rounded">
                   No Admin Rights
                 </span>
               </div>
               <p className="text-xs sm:text-sm">
+                Use Node 22.22+ / <strong>Node 24 LTS</strong> (recommended) to avoid the Node 20 <code className="font-mono">undici</code> error in <code className="font-mono">jsdom@31</code>. Run <code className="font-mono">npm run build</code> before <code className="font-mono">npx vitest run</code>; tests inspect built artifacts.
+              </p>
+              <p className="text-xs sm:text-sm">
                 <strong>Option A — Conda / Mamba (popular in bioinformatics, user-level):</strong>
               </p>
               <CommandBlock
                 id="m2-conda"
-                label="Install Node 20 + Git via Conda (No Admin)"
-                command={`conda create -n genevenn -c conda-forge nodejs=20 git -y\nconda activate genevenn`}
+                label="Install Node 24 LTS + Git via Conda (No Admin)"
+                command={`conda create -n genevenn -c conda-forge nodejs=24 git -y\nconda activate genevenn`}
                 copiedId={copiedId}
                 onCopy={handleCopyCommand}
               />
               <p className="text-xs gv-text-muted">
-                <strong>Option B — User-level <code className="font-mono">nvm</code> or portable Windows Node zip:</strong> On macOS/Linux without Conda, install Node 20 in your home directory via <code className="font-mono">nvm install 20 &amp;&amp; nvm use 20</code> (no <code className="font-mono">sudo</code>). On Windows without admin rights, unzip the official Node.js 20 portable <code className="font-mono">.zip</code> into a user folder and add it to your user <code className="font-mono">PATH</code>.
+                <strong>Option B — User-level <code className="font-mono">nvm</code> or portable Windows Node zip:</strong> On macOS/Linux without Conda, install Node 24 LTS in your home directory via <code className="font-mono">nvm install 24 &amp;&amp; nvm use 24</code> (no <code className="font-mono">sudo</code>). On Windows without admin rights, unzip the official Node.js 24 LTS portable <code className="font-mono">.zip</code> into a user folder and add it to your user <code className="font-mono">PATH</code>.
               </p>
               <CommandBlock
                 id="m2-build"
-                label="Clone, Test, Build & Serve Locally (127.0.0.1)"
-                command={`git clone https://github.com/genevenn/genevenn.github.io.git\ncd genevenn.github.io\nnpm ci\nnpx vitest run\nnpm run build\nnpx vite preview --host 127.0.0.1 --port 4173`}
+                label="Clone, Build, Test & Serve Locally (127.0.0.1)"
+                command={`git clone https://github.com/genevenn/genevenn.github.io.git\ncd genevenn.github.io\nnpm ci\nnpm run build\nnpx vitest run\nnpx vite preview --host 127.0.0.1 --port 4173`}
                 copiedId={copiedId}
                 onCopy={handleCopyCommand}
               />
@@ -594,7 +622,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
             <div className="space-y-2.5 pt-2 border-t gv-border">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-sm sm:text-base font-semibold gv-text">
-                  Method 3 — Docker or Rootless Podman (Isolated &amp; Reproducible)
+                  Method 4 — Docker or Rootless Podman (Isolated &amp; Reproducible)
                 </h3>
                 <span className="inline-flex items-center px-2 py-0.5 text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 rounded">
                   Non-Root UID 101 · Rootless Podman Ready
@@ -717,7 +745,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
             <div className="space-y-2.5 pt-2 border-t gv-border">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-sm sm:text-base font-semibold gv-text">
-                  Local <code className="font-mono">stdio</code> MCP Server (Claude Desktop, Cursor, Gemini CLI, VS Code)
+                  Local <code className="font-mono">stdio</code> MCP Server (ChatGPT Desktop, Codex, Claude Desktop, Cursor, Gemini CLI, VS Code)
                 </h3>
                 <span className="inline-flex items-center px-2 py-0.5 text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 rounded">
                   5 Tools · Zero Network · No Admin
@@ -726,6 +754,32 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
               <p className="text-xs sm:text-sm">
                 Build once via <code className="font-mono gv-text">npm ci &amp;&amp; npm run build:mcp</code>, then register <code className="font-mono gv-text">mcp/dist/server.js</code> in your MCP client (replace <code className="font-mono">/ABSOLUTE/PATH/TO/genevenn.github.io</code> with your local folder path):
               </p>
+              <h4 className="text-sm font-semibold gv-text">ChatGPT Desktop GUI (local STDIO)</h4>
+              <p className="text-xs sm:text-sm">
+                Open Settings → MCP servers → Add server (in some versions, Plugins / MCPs → Connect to a custom MCP).
+                Name: genevenn2. Type: STDIO. Enter your real, plain absolute paths in the fields below,
+                with no $ variables, no quotes, and no [ ] brackets. Leave environment variables blank; save and restart.
+                Replace the example paths with your Node executable and built server paths (on Windows, use full drive paths).
+              </p>
+              <dl className="text-xs space-y-2 break-words">
+                <div><dt className="font-semibold gv-text">Command to launch</dt><dd><code>/Users/alex/.nvm/versions/node/v24.12.0/bin/node</code></dd></div>
+                <div><dt className="font-semibold gv-text">Arguments</dt><dd><code>/Users/alex/genevenn.github.io/mcp/dist/server.js</code></dd></div>
+              </dl>
+              <CommandBlock
+                id="mcp-codex"
+                label="OpenAI Codex CLI (replace example absolute paths)"
+                command={`codex mcp add genevenn -- /Users/alex/.nvm/versions/node/v24.12.0/bin/node /Users/alex/genevenn.github.io/mcp/dist/server.js\ncodex mcp list`}
+                copiedId={copiedId}
+                onCopy={handleCopyCommand}
+              />
+              <CommandBlock
+                id="mcp-codex-config"
+                label="Alternative: ~/.codex/config.toml (TOML requires quotes and brackets)"
+                command={`[mcp_servers.genevenn]\ncommand = "/Users/alex/.nvm/versions/node/v24.12.0/bin/node"\nargs = ["/Users/alex/genevenn.github.io/mcp/dist/server.js"]`}
+                copiedId={copiedId}
+                onCopy={handleCopyCommand}
+              />
+              <p className="text-xs"><a href="https://learn.chatgpt.com/docs/extend/mcp" target="_blank" rel="noopener noreferrer" className="gv-accent-text underline gv-ring rounded">Official OpenAI MCP setup documentation</a></p>
               <CommandBlock
                 id="mcp-claude"
                 label="Claude Desktop (claude_desktop_config.json)"

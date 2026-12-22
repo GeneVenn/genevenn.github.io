@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';" />
+  <title>GeneVenn 2.0 — Offline Conda + Node.js Guide (Method 2)</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+      --text: #0f172a; --muted: #475569; --border: #cbd5e1;
+      --accent: #0072b2; --accent-soft: #e0f2fe; --accent-ink: #ffffff;
+      --ok: #007a59; --ok-bg: #ecfdf5; --warn: #92400e; --warn-bg: #fffbeb;
+      --code-bg: #0f172a; --code-ink: #e2e8f0;
+      --header-h: 58px; --sidebar-w: 250px;
+    }
+    html[data-theme="paper"] {
+      --bg: #f6f3ec; --surface: #fcfaf5; --surface-alt: #ece6da;
+      --text: #1f2937; --muted: #57534e; --border: #d6cfc2;
+      --accent: #0f5c8a; --accent-soft: #e3eef5; --code-bg: #1e242b;
+    }
+    html[data-theme="dark"] {
+      --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+      --text: #f1f5f9; --muted: #94a3b8; --border: #334155;
+      --accent: #38bdf8; --accent-soft: #0c4a6e; --accent-ink: #082f49;
+      --ok: #34d399; --ok-bg: #064e3b; --warn: #fbbf24; --warn-bg: #451a03;
+      --code-bg: #020617;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 16px); }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+    body {
+      margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; font-size: 15px;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .skip { position: absolute; left: -9999px; top: 8px; z-index: 999; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: 6px; font-weight: 600; }
+    .skip:focus { left: 10px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+    header {
+      position: sticky; top: 0; z-index: 100; height: var(--header-h);
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px; padding: 0 16px;
+    }
+    .brand { font-weight: 700; white-space: nowrap; }
+    .brand span { color: var(--accent); }
+    .badge {
+      font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+      background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); white-space: nowrap;
+    }
+    .spacer { flex: 1; }
+    button.btn, select.sel, input.ctrl-in {
+      font: inherit; font-size: 13px; background: var(--surface-alt); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px;
+    }
+    button.btn { cursor: pointer; font-weight: 500; white-space: nowrap; }
+    button.btn:hover { border-color: var(--accent); }
+    button.dl-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+    input.ctrl-in { font-family: ui-monospace, Menlo, Consolas, monospace; }
+    input.port-in { width: 76px; text-align: center; }
+    input.dir-in { width: 150px; }
+
+    .layout { display: flex; min-height: calc(100vh - var(--header-h)); }
+    aside {
+      width: var(--sidebar-w); flex-shrink: 0; position: sticky; top: var(--header-h);
+      height: calc(100vh - var(--header-h)); overflow-y: auto;
+      background: var(--surface); border-right: 1px solid var(--border); padding: 14px 10px;
+      transition: margin-left 0.16s ease;
+    }
+    body.collapsed aside { margin-left: calc(-1 * var(--sidebar-w)); }
+    .toc-hd { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; margin: 10px 8px 6px; }
+    .toc { list-style: none; padding: 0; margin: 0; }
+    .toc a { display: block; padding: 5px 8px; border-radius: 6px; font-size: 13.5px; color: var(--muted); }
+    .toc a:hover { background: var(--surface-alt); color: var(--text); text-decoration: none; }
+    .toc a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    main { flex: 1; min-width: 0; max-width: 880px; margin: 0 auto; padding: 24px 26px 60px; }
+    h1 { font-size: 27px; margin: 0 0 8px; line-height: 1.25; }
+    h2 { font-size: 19px; margin: 30px 0 10px; padding-bottom: 5px; border-bottom: 1px solid var(--border); }
+    .lead { color: var(--muted); margin: 0 0 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+    .controls-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .ctrl-grp { display: flex; align-items: center; gap: 6px; font-size: 13.5px; }
+
+    .callout { border-left: 4px solid var(--warn); background: var(--warn-bg); padding: 11px 14px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 14px; }
+    .callout.info { border-left-color: var(--accent); background: var(--accent-soft); }
+
+    .step-hd { display: flex; align-items: center; gap: 10px; }
+    .step-num {
+      width: 28px; height: 28px; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0;
+    }
+    .code-wrap { position: relative; margin: 10px 0; }
+    pre {
+      margin: 0; background: var(--code-bg); color: var(--code-ink); padding: 13px 66px 13px 14px;
+      border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.5;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      border: 1px solid var(--border);
+    }
+    code.i {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px;
+      background: var(--surface-alt); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border);
+    }
+    .copy-btn {
+      position: absolute; top: 8px; right: 8px; font: inherit; font-size: 12px; font-weight: 600;
+      cursor: pointer; background: #334155; color: #f8fafc; border: 1px solid #475569;
+      border-radius: 5px; padding: 3px 9px;
+    }
+    .copy-btn:hover { background: #475569; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin: 12px 0; }
+    .kpi { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; text-align: center; }
+    .kpi .val { font-size: 20px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .kpi .lbl { font-size: 12px; color: var(--muted); }
+
+    .prog-bar { height: 9px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); margin: 6px 0 10px; }
+    .prog-fill { height: 100%; width: 0; background: var(--ok); transition: width .2s ease; }
+    .chk { list-style: none; padding: 0; margin: 0; }
+    .chk li { display: flex; gap: 10px; padding: 6px 4px; border-bottom: 1px solid var(--surface-alt); }
+    .chk li:last-child { border-bottom: none; }
+    .chk input { margin-top: 4px; width: 16px; height: 16px; accent-color: var(--ok); cursor: pointer; }
+    .chk label { cursor: pointer; flex: 1; }
+    .chk input:checked + label { color: var(--muted); text-decoration: line-through; }
+
+    .table-wrap { overflow-x: auto; margin: 10px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--surface); }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: var(--surface-alt); font-weight: 600; }
+
+    details { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin: 8px 0; padding: 10px 14px; }
+    summary { font-weight: 600; cursor: pointer; }
+    footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+
+    @media (max-width: 860px) {
+      .badge { display: none; }
+      aside { position: fixed; left: 0; top: var(--header-h); z-index: 90; margin-left: calc(-1 * var(--sidebar-w)); box-shadow: 0 8px 20px rgba(0,0,0,.2); }
+      body.open aside { margin-left: 0; }
+      main { padding: 18px 16px 48px; }
+    }
+    @media print {
+      header, aside, .copy-btn, .no-print { display: none !important; }
+      main { max-width: 100%; padding: 0; }
+      pre { background: #f3f4f6 !important; color: #111 !important; white-space: pre-wrap; padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to main content</a>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+
+  <header>
+    <button type="button" class="btn" id="toc-btn" aria-expanded="true" aria-controls="sidebar">☰ TOC</button>
+    <div class="brand">GeneVenn <span>2.0</span></div>
+    <span class="badge">Method 2 • Conda + Node.js</span>
+    <div class="spacer"></div>
+    <label for="theme-sel" class="sr-only">Theme</label>
+    <select id="theme-sel" class="sel" aria-label="Color theme">
+      <option value="light">Light</option>
+      <option value="paper">Soft Paper</option>
+      <option value="dark">Dark</option>
+    </select>
+    <button type="button" class="btn no-print" onclick="window.print()">Print</button>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" aria-label="Table of contents">
+      <div class="toc-hd">Method 2 — Conda + Node</div>
+      <ul class="toc">
+        <li><a href="#top">Overview &amp; Settings</a></li>
+        <li><a href="#step1">1. Create Conda Env</a></li>
+        <li><a href="#step2">2. Download Source</a></li>
+        <li><a href="#step3">3. Install &amp; Audit</a></li>
+        <li><a href="#step4">4. Type-Check, Build &amp; Test</a></li>
+        <li><a href="#step5">5. Launch &amp; Verify UI</a></li>
+        <li><a href="#step6">6. Verify CLI &amp; MCP</a></li>
+        <li><a href="#step7">7. Stop &amp; Uninstall</a></li>
+        <li><a href="#check">Progress Checklist</a></li>
+        <li><a href="#trouble">Troubleshooting &amp; FAQ</a></li>
+      </ul>
+    </aside>
+
+    <main id="main" tabindex="-1">
+      <section id="top" class="sec">
+        <h1>Run GeneVenn 2.0 With Conda + Node.js (Method 2)</h1>
+        <p class="lead">Zero-admin local setup for bioinformatics users. Installs the <strong>full GeneVenn 2.0 suite</strong>: interactive Web UI, all 57 automated tests, local CLI tool, and local <code class="i">stdio</code> MCP server for AI assistants.</p>
+
+        <div class="card controls-bar no-print" aria-label="Customize commands">
+          <div class="ctrl-grp">
+            <strong>Download via:</strong>
+            <button type="button" class="btn dl-btn active" data-dl="git" aria-pressed="true">Git Clone</button>
+            <button type="button" class="btn dl-btn" data-dl="zip" aria-pressed="false">GitHub Source ZIP</button>
+          </div>
+          <div class="ctrl-grp">
+            <label for="dir-in"><strong>Parent folder:</strong></label>
+            <input id="dir-in" class="ctrl-in dir-in" type="text" value="~/dev" />
+          </div>
+          <div class="ctrl-grp">
+            <label for="port-in"><strong>Port:</strong></label>
+            <input id="port-in" class="ctrl-in port-in" type="number" min="1024" max="65535" value="4173" />
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>macOS / Cloud Folder Tip:</strong> Use a normal local folder like <code class="i">~/dev</code> rather than Box Drive, iCloud Drive, or Dropbox so cloud sync does not stall on <code class="i">node_modules/</code>.
+        </div>
+      </section>
+
+      <section id="step1" class="sec">
+        <h2 class="step-hd"><span class="step-num">1</span> Create a User-Space Conda Environment (No Admin)</h2>
+        <p>Install <strong>Node 24 LTS</strong> and <strong>Git</strong> inside an isolated environment (works with <code class="inline" style="font-family:monospace">conda</code> or <code class="inline" style="font-family:monospace">mamba</code>—no <code class="i">sudo</code> required):</p>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn">Copy</button>
+          <pre><code>conda create -n genevenn -c conda-forge nodejs=24 git -y
+conda activate genevenn
+node -v &amp;&amp; npm -v &amp;&amp; git --version</code></pre>
+        </div>
+        <p>Expected: Node <code class="i">v24.x.x</code> (avoids harmless <code class="i">EBADENGINE</code> warnings seen on non-LTS Node 25 and avoids the Node 20 <code class="i">undici</code> error in <code class="i">jsdom@31</code>).</p>
+      </section>
+
+      <section id="step2" class="sec">
+        <h2 class="step-hd"><span class="step-num">2</span> Download the Repository Source</h2>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn">Copy</button>
+          <pre><code id="cmd-download"></code></pre>
+        </div>
+        <p id="dl-note"><strong>Tip:</strong> Switch to <em>GitHub Source ZIP</em> above if you prefer downloading from the browser (<code class="i">Code → Download ZIP</code>).</p>
+      </section>
+
+      <section id="step3" class="sec">
+        <h2 class="step-hd"><span class="step-num">3</span> Clean Install &amp; Security Audit</h2>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn">Copy</button>
+          <pre><code>npm ci
+npm audit</code></pre>
+        </div>
+        <p>Expected: clean reproducible install from <code class="i">package-lock.json</code> and <strong>0 vulnerabilities</strong> (using patched SheetJS <code class="i">xlsx-0.20.3.tgz</code>—build-time only, zero runtime network calls).</p>
+      </section>
+
+      <section id="step4" class="sec">
+        <h2 class="step-hd"><span class="step-num">4</span> Type-Check, Build <em>First</em>, &amp; Run All Tests</h2>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn">Copy</button>
+          <pre><code>npx tsc --noEmit
+npm run build
+npx vitest run
+grep -rn "fetch&#40;" dist/ || echo "CLEAN: zero fetch&#40; hits in dist/"</code></pre>
+        </div>
+        <div class="callout info">
+          <strong>Order matters:</strong> Always run <strong><code class="i">npm run build</code> BEFORE <code class="i">npx vitest run</code></strong>. The parity, MCP, and integration-audit tests verify the compiled <code class="i">dist/</code>, <code class="i">dist/llms.txt</code>, <code class="i">cli/dist/index.js</code>, and <code class="i">mcp/dist/server.js</code> outputs.
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="val">0</div><div class="lbl">TypeScript Errors</div></div>
+          <div class="kpi"><div class="val">13 / 13</div><div class="lbl">Test Files Passed</div></div>
+          <div class="kpi"><div class="val">57 / 57</div><div class="lbl">Unit &amp; Audit Tests</div></div>
+          <div class="kpi"><div class="val">0</div><div class="lbl"><code class="i">fetch&#40;</code> Hits in <code class="i">dist/</code></div></div>
+        </div>
+      </section>
+
+      <section id="step5" class="sec">
+        <h2 class="step-hd"><span class="step-num">5</span> Launch the Web App &amp; Verify Results</h2>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn">Copy</button>
+          <pre><code id="cmd-preview"></code></pre>
+        </div>
+        <ol>
+          <li>Open <code class="i" id="url-main">http://127.0.0.1:4173</code> → click <strong>Load Example → 3-set Cancer DEG</strong>.</li>
+          <li>Confirm: <strong>Total Union Genes = <code class="i">141</code></strong>, <strong>Core Overlap = <code class="i">20</code></strong>, <strong>B ∩ C Jaccard = <code class="i">0.319</code></strong>, <strong>3-way Fold Enrichment = <code class="i">20,020×</code></strong>.</li>
+          <li>Click <strong><code class="i">20</code></strong> on the Venn diagram (popup + Copy buttons), test <strong>All Views / Enlarge / Themes</strong>, and visit <code class="i" id="url-llms">http://127.0.0.1:4173/llms.txt</code>.</li>
+          <li>Open <strong>DevTools → Network</strong> → confirm <strong>0 external requests</strong>. Press <strong><code class="i">Ctrl + C</code></strong> to stop.</li>
+        </ol>
+      </section>
+
+      <section id="step6" class="sec">
+        <h2 class="step-hd"><span class="step-num">6</span> Optional Check: Local CLI &amp; <code class="i">stdio</code> MCP Server</h2>
+        <p><strong>CLI smoke test</strong> (uses the exact same core math as the browser UI):</p>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn">Copy</button>
+          <pre><code id="cmd-cli"></code></pre>
+        </div>
+        <p>Expected: <code class="i">--core</code> prints <strong><code class="i">TP53</code></strong>, and both <code class="i">summary.json</code> and Okabe-Ito <code class="i">venn.svg</code> are generated locally.</p>
+
+        <p><strong>Local <code class="i">stdio</code> MCP config</strong> (for Claude Desktop, Cursor, Gemini CLI, or VS Code — replace <code class="i">/ABSOLUTE/PATH/TO/</code>):</p>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn">Copy</button>
+          <pre><code id="cmd-mcp"></code></pre>
+        </div>
+      </section>
+
+      <section id="step7" class="sec">
+        <h2 class="step-hd"><span class="step-num">7</span> Stop, Update, or Uninstall Completely</h2>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn">Copy</button>
+          <pre><code id="cmd-uninstall"></code></pre>
+        </div>
+        <p>To launch again later without reinstalling: just run <code class="i">conda activate genevenn</code>, <code class="i" id="relaunch-cd">cd ~/dev/genevenn.github.io</code>, and <code class="i" id="relaunch-cmd">npx vite preview --host 127.0.0.1 --port 4173</code>.</p>
+      </section>
+
+      <section id="check" class="sec">
+        <h2>Interactive Checklist</h2>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <strong id="prog-txt">0 / 8 completed</strong>
+            <button type="button" class="btn no-print" id="reset-chk">Reset</button>
+          </div>
+          <div class="prog-bar" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" id="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+          <ul class="chk" id="chk-list">
+            <li><input type="checkbox" id="k1" /><label for="k1">Created &amp; activated <code class="i">genevenn</code> Conda env with Node 24 LTS</label></li>
+            <li><input type="checkbox" id="k2" /><label for="k2">Downloaded repo into a non-cloud-synced folder</label></li>
+            <li><input type="checkbox" id="k3" /><label for="k3"><code class="i">npm ci</code> succeeded and <code class="i">npm audit</code> showed 0 vulnerabilities</label></li>
+            <li><input type="checkbox" id="k4" /><label for="k4"><code class="i">npx tsc --noEmit</code> passed with 0 errors</label></li>
+            <li><input type="checkbox" id="k5" /><label for="k5"><code class="i">npm run build</code> completed before <code class="i">npx vitest run</code></label></li>
+            <li><input type="checkbox" id="k6" /><label for="k6">All 13/13 test files (57/57 tests) passed + 0 <code class="i">fetch&#40;</code> hits in <code class="i">dist/</code></label></li>
+            <li><input type="checkbox" id="k7" /><label for="k7">Verified UI (<code class="i">141 / 20 / 0.319 / 20,020×</code>), <code class="i">/llms.txt</code> &amp; 0 external requests</label></li>
+            <li><input type="checkbox" id="k8" /><label for="k8">Optional: verified CLI prints <code class="i">TP53</code> and writes <code class="i">summary.json</code> + <code class="i">venn.svg</code></label></li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="trouble" class="sec">
+        <h2>Troubleshooting &amp; FAQ</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td><code class="i">npm ci</code> missing <code class="i">darwin-arm64</code> / <code class="i">fsevents</code></td><td>Out-of-sync or single-OS lockfile</td><td><code class="i">rm -f package-lock.json &amp;&amp; npm install</code></td></tr>
+              <tr><td><code class="i">parity</code> / <code class="i">mcp</code> / <code class="i">dist/llms.txt</code> tests fail</td><td>Tests executed before build</td><td>Run <code class="i">npm run build</code> first, then <code class="i">npx vitest run</code></td></tr>
+              <tr><td><code class="i">undici decompress.js</code> crash in Vitest</td><td>Running on Node 20 instead of 22.22+ / 24 LTS</td><td>Use <code class="i">nodejs=24</code> in Conda (Step 1)</td></tr>
+              <tr><td><code class="i">EBADENGINE</code> warning</td><td>Non-LTS odd Node (e.g., 25.x)</td><td>Harmless, or install <code class="i">nodejs=24</code></td></tr>
+              <tr><td>Install stalls in Box/iCloud/Dropbox</td><td>Cloud sync indexing <code class="i">node_modules/</code></td><td>Move clone to <code class="i">~/dev/</code></td></tr>
+              <tr><td>Port already in use</td><td>Another server owns port <span id="t-port">4173</span></td><td>Change <strong>Port</strong> above (e.g. <code class="i">4174</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <details>
+          <summary>Can I customize or edit the code from this setup?</summary>
+          <p>Yes—run <code class="i">npm run dev -- --host 127.0.0.1</code> for live hot-reload while editing files in <code class="i">src/</code>, <code class="i">cli/</code>, or <code class="i">mcp/</code>.</p>
+        </details>
+        <details>
+          <summary>Does npm need internet every time I run GeneVenn 2.0?</summary>
+          <p>No. Internet is only needed once during <code class="i">conda create</code> and <code class="i">npm ci</code>. After building, the Web UI, CLI, and MCP server all run completely offline.</p>
+        </details>
+      </section>
+
+      <footer>
+        <strong>GeneVenn 2.0</strong> — Method 2 Offline Conda + Node.js Guide &bull; Zero cookies, zero analytics, zero runtime network calls. Original citation: Pirooznia M, Nagarajan V, Deng Y. <em>Bioinformation</em>. 2007;1(10):420–422. doi:10.6026/97320630001420.
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      var dlMode = 'git';
+      function announce(m) {
+        var el = document.getElementById('live');
+        el.textContent = '';
+        setTimeout(function () { el.textContent = m; }, 20);
+      }
+      function update() {
+        var rawDir = (document.getElementById('dir-in').value || '~/dev').trim().replace(/\/+$/, '');
+        if (!rawDir) rawDir = '~/dev';
+        var p = parseInt(document.getElementById('port-in').value, 10);
+        var port = (!isNaN(p) && p >= 1024 && p <= 65535) ? p : 4173;
+        var repoDir = rawDir + '/genevenn.github.io';
+        var url = 'http://127.0.0.1:' + port;
+
+        if (dlMode === 'git') {
+          document.getElementById('cmd-download').textContent =
+            'mkdir -p ' + rawDir + ' && cd ' + rawDir + '\n' +
+            'git clone https://github.com/genevenn/genevenn.github.io.git\n' +
+            'cd genevenn.github.io';
+          document.getElementById('dl-note').innerHTML =
+            '<strong>Tip:</strong> Switch to <em>GitHub Source ZIP</em> above if you prefer downloading from the browser (<code class="i">Code → Download ZIP</code>).';
+        } else {
+          document.getElementById('cmd-download').textContent =
+            '# First download Code -> Download ZIP from:\n' +
+            '# https://github.com/genevenn/genevenn.github.io\n' +
+            'mkdir -p ' + rawDir + '\n' +
+            'unzip -o ~/Downloads/genevenn.github.io-main.zip -d ' + rawDir + '\n' +
+            'mv ' + rawDir + '/genevenn.github.io-main ' + repoDir + '\n' +
+            'cd ' + repoDir;
+          document.getElementById('dl-note').innerHTML =
+            '<strong>Note:</strong> This uses the source repository ZIP (which Step 4 compiles into <code class="i">dist/</code>).';
+        }
+        document.getElementById('cmd-preview').textContent =
+          'npx vite preview --host 127.0.0.1 --port ' + port;
+        document.getElementById('url-main').textContent = url;
+        document.getElementById('url-llms').textContent = url + '/llms.txt';
+        document.getElementById('cmd-cli').textContent =
+          'mkdir -p /tmp/gv-cli-test && cd /tmp/gv-cli-test\n' +
+          'printf "TP53\\nMYC\\nEGFR\\nBRCA1\\n" > A.txt\n' +
+          'printf "TP53\\nMYC\\nKRAS\\nPTEN\\n"  > B.txt\n' +
+          'printf "TP53\\nEGFR\\nAPC\\nRB1\\n"   > C.txt\n\n' +
+          'node ' + repoDir + '/cli/dist/index.js compare A.txt B.txt C.txt \\\n' +
+          '  --names A,B,C --bg 20000 --format json --out summary.json --svg venn.svg\n' +
+          'node ' + repoDir + '/cli/dist/index.js region A.txt B.txt C.txt --core\n' +
+          'ls -lh summary.json venn.svg';
+        document.getElementById('cmd-mcp').textContent =
+          '{\n  "mcpServers": {\n    "genevenn": {\n      "command": "node",\n      "args": ["/ABSOLUTE/PATH/TO/genevenn.github.io/mcp/dist/server.js"]\n    }\n  }\n}';
+        document.getElementById('cmd-uninstall').textContent =
+          '# Stop running preview with Ctrl+C, then:\n' +
+          'cd ~\n' +
+          'rm -rf /tmp/gv-cli-test\n' +
+          'rm -rf ' + repoDir + '\n' +
+          'conda deactivate\n' +
+          'conda env remove -n genevenn -y';
+        document.getElementById('relaunch-cd').textContent = 'cd ' + repoDir;
+        document.getElementById('relaunch-cmd').textContent = 'npx vite preview --host 127.0.0.1 --port ' + port;
+        document.getElementById('t-port').textContent = String(port);
+      }
+
+      document.querySelectorAll('.dl-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('.dl-btn').forEach(function (x) {
+            x.classList.remove('active'); x.setAttribute('aria-pressed', 'false');
+          });
+          b.classList.add('active'); b.setAttribute('aria-pressed', 'true');
+          dlMode = b.getAttribute('data-dl'); update(); announce('Switched to ' + b.textContent);
+        });
+      });
+      document.getElementById('dir-in').addEventListener('input', update);
+      document.getElementById('port-in').addEventListener('input', update);
+      update();
+
+      document.getElementById('theme-sel').addEventListener('change', function (e) {
+        document.documentElement.setAttribute('data-theme', e.target.value);
+      });
+      var tocBtn = document.getElementById('toc-btn');
+      tocBtn.addEventListener('click', function () {
+        if (window.innerWidth <= 860) {
+          var o = document.body.classList.toggle('open');
+          tocBtn.setAttribute('aria-expanded', String(o));
+        } else {
+          var c = document.body.classList.toggle('collapsed');
+          tocBtn.setAttribute('aria-expanded', String(!c));
+        }
+      });
+      document.querySelectorAll('#sidebar a').forEach(function (a) {
+        a.addEventListener('click', function () {
+          if (window.innerWidth <= 860) { document.body.classList.remove('open'); tocBtn.setAttribute('aria-expanded', 'false'); }
+        });
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && document.body.classList.contains('open')) {
+          document.body.classList.remove('open'); tocBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      function fallbackCopy(txt, cb) {
+        var ta = document.createElement('textarea');
+        ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta); cb();
+      }
+      document.querySelectorAll('.copy-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var txt = btn.parentElement.querySelector('pre code').textContent;
+          function ok() {
+            var old = btn.textContent; btn.textContent = 'Copied'; announce('Copied');
+            setTimeout(function () { btn.textContent = old; }, 1300);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(ok).catch(function () { fallbackCopy(txt, ok); });
+          } else { fallbackCopy(txt, ok); }
+        });
+      });
+
+      var boxes = document.querySelectorAll('#chk-list input[type="checkbox"]');
+      function updChk() {
+        var n = 0; boxes.forEach(function (b) { if (b.checked) n++; });
+        document.getElementById('prog-txt').textContent = n + ' / ' + boxes.length + ' completed';
+        document.getElementById('prog-fill').style.width = ((n / boxes.length) * 100) + '%';
+        document.getElementById('prog-bar').setAttribute('aria-valuenow', String(n));
+      }
+      boxes.forEach(function (b) { b.addEventListener('change', updChk); });
+      document.getElementById('reset-chk').addEventListener('click', function () {
+        boxes.forEach(function (b) { b.checked = false; }); updChk(); announce('Checklist reset');
+      });
+
+      var links = Array.prototype.slice.call(document.querySelectorAll('#sidebar a'));
+      var secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) {
+              links.forEach(function (a) { a.classList.remove('active'); });
+              var m = document.querySelector('#sidebar a[href="#' + en.target.id + '"]');
+              if (m) m.classList.add('active');
+            }
+          });
+        }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+        secs.forEach(function (s) { io.observe(s); });
+      }
+    })();
+  </script>
+</body>
+</html>

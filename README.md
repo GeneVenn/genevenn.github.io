@@ -38,13 +38,23 @@ You can run **GeneVenn 2.0** offline on a laptop, workstation, or air-gapped mac
 > **Why not double-click `index.html` directly?**
 > Browsers restrict ES module scripts (`<script type="module">`) loaded over `file://` URLs. Serving the built folder over `http://127.0.0.1` satisfies browser module rules while keeping all traffic strictly local and offline.
 
+### Interactive Step-by-Step Offline Guides (Methods 1–5)
+
+The built app links to these self-contained guides via `./guides/...`; in the source tree they live in `public/guides/`:
+
+- Method 1: Pre-built genevenn2-dist.zip + Python (No Node, No Admin) — `./guides/genevenn2-offline-python-guide-method1.html`
+- Method 2: Source + Conda/Mamba + Node 24 LTS — `./guides/genevenn2-offline-conda-guide-method2.html`
+- Method 3: Source + nvm / Portable Node ZIP — `./guides/genevenn2-offline-nvm-guide-method3.html`
+- Method 4: Podman / Docker Container (with HTTP CSP check) — `./guides/genevenn2-offline-container-guide-method4.html`
+- Method 5: CLI & Local stdio MCP Server (ChatGPT Desktop, Codex, Claude, Cursor, VS Code) — `./guides/genevenn2-offline-cli-mcp-guide-method5.html`
+
 ### Comparison of Local Methods
 
 | Method | Admin Rights Needed? | Best For | Setup Time | Offline / Air-Gapped | Customizable |
 | --- | --- | --- | --- | --- | --- |
 | **Method 1: Pre-Built ZIP + Python** | **No** | Quick offline use without Node.js or Docker | ~1 min | Yes (copy ZIP) | No |
-| **Method 2: Build from Source (Conda / `nvm`)** | **No** | Running tests, using CLI/MCP, modifying source | ~3–5 min | Yes (after build) | Yes |
-| **Method 3: Docker or Rootless Podman** | **No** (rootless Podman) / Docker group | Isolated static container with HTTP CSP headers | ~2–4 min | Yes (`save` / `load` tar) | Yes (rebuild) |
+| **Methods 2–3: Build from Source (Conda / `nvm`)** | **No** | Running tests, using CLI/MCP, modifying source | ~3–5 min | Yes (after build) | Yes |
+| **Method 4: Docker or Rootless Podman** | **No** (rootless Podman) / Docker group | Isolated static container with HTTP CSP headers | ~2–4 min | Yes (`save` / `load` tar) | Yes (rebuild) |
 
 ---
 
@@ -52,7 +62,7 @@ You can run **GeneVenn 2.0** offline on a laptop, workstation, or air-gapped mac
 
 **Prerequisite:** Python 3.
 
-1. Download **`genevenn2-dist.zip`** from [`https://github.com/genevenn/genevenn.github.io/releases`](https://github.com/genevenn/genevenn.github.io/releases) (or copy a built `dist/` folder) and unzip it into `genevenn2-dist`.
+1. Download **`genevenn2-dist.zip`** from **Releases → Assets**, NOT **`Source code (zip)`** or **`Code → Download ZIP`**, at [`https://github.com/genevenn/genevenn.github.io/releases`](https://github.com/genevenn/genevenn.github.io/releases) (or copy a built `dist/` folder) and unzip it into `genevenn2-dist`.
 2. Start a loopback static server:
 
 **macOS / Linux:**
@@ -72,39 +82,41 @@ py -3 -m http.server 8000 --bind 127.0.0.1
 
 ---
 
-### Method 2 — Build from Source with Node.js *(No Admin Rights via Conda or `nvm`)*
+### Methods 2–3 — Build from Source with Node.js *(No Admin Rights via Conda or `nvm`)*
 
-**Prerequisites:** Git and Node.js 20+.
+**Prerequisites:** Git and Node.js 22.22+ / **Node 24 LTS** (recommended).
+
+Use Node 22.22+ / **Node 24 LTS** to avoid the Node 20 `undici` error in `jsdom@31`. Run `npm run build` **before** `npx vitest run`: tests inspect built artifacts.
 
 **Option A — Conda / Mamba (user-level):**
 ```bash
-conda create -n genevenn -c conda-forge nodejs=20 git -y
+conda create -n genevenn -c conda-forge nodejs=24 git -y
 conda activate genevenn
 ```
 
 **Option B — `nvm` (macOS/Linux) or portable Windows Node zip:**
-- **macOS/Linux:** `nvm install 20 && nvm use 20`.
-- **Windows:** Unzip the official Node.js 20 portable `.zip` to a user folder (e.g., `%USERPROFILE%\tools\node`) and prepend it to your user `PATH`.
+- **macOS/Linux:** `nvm install 24 && nvm use 24`.
+- **Windows:** Unzip the official Node.js 24 LTS portable `.zip` to a user folder (e.g., `%USERPROFILE%\tools\node`) and prepend it to your user `PATH`.
 
-**Clone, test, build, and preview on `127.0.0.1`:**
+**Clone, build, test, and preview on `127.0.0.1`:**
 ```bash
 git clone https://github.com/genevenn/genevenn.github.io.git
 cd genevenn.github.io
 npm ci
-npx vitest run
 npm run build
+npx vitest run
 npx vite preview --host 127.0.0.1 --port 4173
 ```
 
 Open **`http://127.0.0.1:4173`**.
-- For active development, run `npm run dev -- --host 127.0.0.1` and check changes with `npm run lint && npx vitest run`.
+- For active development, run `npm run dev -- --host 127.0.0.1` and check changes with `npm run lint && npm run build && npx vitest run`.
 - **Stop / Update / Remove:** Press `Ctrl+C` to stop; run `git pull && npm ci && npm run build` to update; delete the repository folder (and optionally `conda env remove -n genevenn`) to remove.
 
 Because `vite.config.ts` sets `base: './'`, the static files in `dist/` work identically at `https://genevenn.github.io/`, under a subpath such as `https://<org>.github.io/genevenn2/`, or on any local static server.
 
 ---
 
-### Method 3 — Docker or Rootless Podman *(Isolated Container)*
+### Method 4 — Docker or Rootless Podman *(Isolated Container)*
 
 The included `Dockerfile` uses a multi-stage build and serves `dist/` via **`nginxinc/nginx-unprivileged:alpine`** (non-root **UID 101**, port `8080`) with HTTP security headers (`Content-Security-Policy` with `connect-src 'none'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`).
 
@@ -122,7 +134,13 @@ podman build -t genevenn2:local .
 podman run --rm -p 127.0.0.1:8080:8080 genevenn2:local
 ```
 
-Open **`http://127.0.0.1:8080`**.
+Open **`http://127.0.0.1:8080`**. Verify the actual HTTP CSP headers:
+```bash
+curl -I http://127.0.0.1:8080/
+curl -I http://127.0.0.1:8080/guides/genevenn2-offline-container-guide-method4.html
+```
+
+The main app retains strict `script-src 'self'`. Only Nginx's `location ^~ /guides/` allows `script-src 'self' 'unsafe-inline'` for the guides' OS switchers, copy buttons, and checklists; both retain `connect-src 'none'` and the other security headers.
 
 **Air-gapped transfer:**
 ```bash
@@ -162,7 +180,7 @@ GeneVenn 2.0 provides three local programmatic interfaces sharing the same core 
 
 ### Local CLI Quick Start and Pipeline Workflows
 
-Build once using Node 20+ (e.g., via Conda or `nvm`, no admin rights):
+Build once using Node 22.22+ / **Node 24 LTS** (e.g., via Conda or `nvm`, no admin rights):
 ```bash
 git clone https://github.com/genevenn/genevenn.github.io.git
 cd genevenn.github.io
@@ -249,7 +267,7 @@ process GENEVENN_COMPARE {
 
 ---
 
-### Local `stdio` MCP Server Setup (Claude Desktop, Cursor, Gemini CLI, VS Code)
+### Method 5 — CLI & Local `stdio` MCP Server Setup (ChatGPT Desktop, Codex, Claude Desktop, Cursor, Gemini CLI, VS Code)
 
 Build once locally:
 ```bash
@@ -260,6 +278,33 @@ npm run build:mcp
 **Registered MCP tools:** `genevenn_compare_sets` (pairwise and multi-set statistics), `genevenn_get_region_genes` (core/union/only/expression gene lists), `genevenn_render_svg` (accessible Okabe-Ito SVGs), `genevenn_build_share_link` (local `#gv2=` URLs), and `genevenn_cite` (2007 + 2.0 citations and statistical formulas).
 
 Replace `/ABSOLUTE/PATH/TO/genevenn.github.io` with the full local path to your clone.
+
+**ChatGPT Desktop GUI (local STDIO):**
+
+Open **Settings → MCP servers → Add server** (some versions use **Plugins / MCPs → Connect to a custom MCP**). Name: `genevenn2`; type: **STDIO**. Replace these examples with your real plain absolute paths; use no `$` variables, no quotes, and no `[ ]` brackets in the GUI fields:
+
+| Field | Example value |
+| --- | --- |
+| Command to launch | `/Users/alex/.nvm/versions/node/v24.12.0/bin/node` |
+| Arguments | `/Users/alex/genevenn.github.io/mcp/dist/server.js` |
+| Environment variables | Leave blank |
+
+Use full drive paths on Windows. Save and restart. An absolute Node executable path lets GUI clients work even when Conda or `nvm` is absent from their `PATH`.
+
+**OpenAI Codex CLI** (replace the example absolute paths):
+```bash
+codex mcp add genevenn -- /Users/alex/.nvm/versions/node/v24.12.0/bin/node /Users/alex/genevenn.github.io/mcp/dist/server.js
+codex mcp list
+```
+
+Alternatively, add to `~/.codex/config.toml` (TOML syntax requires quotes and brackets):
+```toml
+[mcp_servers.genevenn]
+command = "/Users/alex/.nvm/versions/node/v24.12.0/bin/node"
+args = ["/Users/alex/genevenn.github.io/mcp/dist/server.js"]
+```
+
+See [official OpenAI MCP setup documentation](https://learn.chatgpt.com/docs/extend/mcp).
 
 **Claude Desktop (`claude_desktop_config.json`):**
 ```json
