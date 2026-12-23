@@ -27,7 +27,8 @@ import {
   SlidersHorizontal,
   Sun,
 } from 'lucide-react';
-import { EXAMPLE_DATASETS, type ExampleDataset } from '../data/examples';
+import type { ExampleDataset } from '../data/examples';
+import { menuExamples } from '../data/webExamples';
 import {
   ACCENT_PALETTES,
   THEME_MODE_OPTIONS,
@@ -54,6 +55,7 @@ interface HeaderProps {
   onExportBinaryXlsx: () => void;
   onExportPairwiseCsv: () => void;
   onExportMultiSetCsv: () => void;
+  onExportBundle: () => void;
   onOpenCodeDrawer: () => void;
   onOpenCiteModal: () => void;
   onOpenTutorial: () => void;
@@ -77,6 +79,7 @@ export const Header: React.FC<HeaderProps> = ({
   onExportBinaryXlsx,
   onExportPairwiseCsv,
   onExportMultiSetCsv,
+  onExportBundle,
   onOpenCodeDrawer,
   onOpenCiteModal,
   onOpenTutorial,
@@ -197,7 +200,7 @@ export const Header: React.FC<HeaderProps> = ({
                 role="menu"
                 className="absolute right-0 mt-1.5 w-72 max-sm:right-2 max-h-[calc(100dvh-4rem)] overflow-y-auto gv-surface border rounded-lg shadow-xl py-1.5 z-50"
               >
-                {EXAMPLE_DATASETS.map((ex) => (
+                {menuExamples.map((ex) => (
                   <button
                     key={ex.id}
                     type="button"
@@ -307,6 +310,18 @@ export const Header: React.FC<HeaderProps> = ({
                 <div className="px-3 py-1 text-xs font-semibold gv-text-muted">
                   Tables &amp; Matrices
                 </div>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    onExportBundle();
+                    setOpenMenu(null);
+                  }}
+                  className="w-full text-left px-3 py-2 gv-row-hover gv-text flex items-center gap-2"
+                >
+                  <Download className="w-3.5 h-3.5 gv-text-muted" aria-hidden="true" />
+                  Analysis bundle (.zip)
+                </button>
                 <button
                   type="button"
                   role="menuitem"

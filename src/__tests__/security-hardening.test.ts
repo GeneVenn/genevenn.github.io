@@ -133,9 +133,15 @@ describe('Security Hardening & Defense-in-Depth Suite', () => {
       for (const sp of SPECIES_OPTIONS) {
         for (const sym of maliciousInputs) {
           const url = buildGeneOutboundUrl(sym, db.id, sp.id);
-          expect(url.startsWith('https://')).toBe(true);
-          expect(url.includes('<script>')).toBe(false);
-          expect(() => new URL(url)).not.toThrow();
+          if (sp.id !== 'human' && (db.id === 'genecards' || db.id === 'hgnc')) {
+            expect(url).toBeNull();
+            continue;
+          }
+          expect(url).not.toContain('<script>');
+          expect([
+            'https://www.ncbi.nlm.nih.gov', 'https://www.ensembl.org', 'https://www.uniprot.org',
+            'https://www.genecards.org', 'https://www.genenames.org',
+          ]).toContain(new URL(url!).origin);
         }
       }
     }

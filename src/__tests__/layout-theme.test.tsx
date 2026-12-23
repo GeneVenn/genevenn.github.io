@@ -321,6 +321,7 @@ describe('GeneVenn 2.0 Layout Compactness, Euler Fit, Header Fit & UI Theming Su
         onExportSvg={() => {}}
         onExportPng={() => {}}
         onPrintPdf={() => {}}
+        onExportBundle={() => {}}
         onExportBinaryCsv={() => {}}
         onExportBinaryXlsx={() => {}}
         onExportPairwiseCsv={() => {}}

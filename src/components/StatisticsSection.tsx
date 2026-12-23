@@ -19,6 +19,25 @@ interface StatisticsSectionProps {
   onInspectOverlap: (mask: number, mode: RegionMode, family?: 'pairwise' | 'multi') => void;
 }
 
+function InspectProbability({ value, metric, region, inspect }: {
+  value: number | null;
+  metric: 'P' | 'BH q';
+  region: string;
+  inspect: () => void;
+}) {
+  if (value === null) return <>—</>;
+  return (
+    <button
+      type="button"
+      aria-label={`Inspect ${region}, ${metric} = ${formatPValue(value)}`}
+      className="underline decoration-dotted underline-offset-4 hover:decoration-solid gv-ring rounded"
+      onClick={inspect}
+    >
+      {formatPValue(value)}
+    </button>
+  );
+}
+
 export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
   analysis,
   multiSetMode,
@@ -103,7 +122,16 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
         <div className="p-3.5 gv-surface-alt border rounded-md">
           <div className="text-xs font-medium gv-text-muted">Core Overlap (All Sets)</div>
           <div className="mt-0.5 text-xl font-mono tabular-nums font-bold gv-text leading-tight">
-            {analysis.coreKeys.length.toLocaleString()}
+            {analysis.sets.length >= 2 ? (
+              <button
+                type="button"
+                aria-label={`Inspect ${analysis.coreKeys.length} ${analysis.coreKeys.length === 1 ? 'gene' : 'genes'} shared by all sets`}
+                onClick={() => onInspectOverlap((1 << analysis.sets.length) - 1, multiSetMode, 'multi')}
+                className="gv-accent-text hover:underline gv-ring rounded"
+              >
+                {analysis.coreKeys.length.toLocaleString()}
+              </button>
+            ) : analysis.coreKeys.length.toLocaleString()}
           </div>
           <div className="mt-0.5 text-sm font-mono tabular-nums gv-text-muted">
             {analysis.unionKeys.length > 0
@@ -137,7 +165,16 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
         <div className="p-3.5 gv-surface-alt border rounded-md col-span-2 sm:col-span-1">
           <div className="text-xs font-medium gv-text-muted">Lowest Multi-Set p-value</div>
           <div className="mt-0.5 text-base font-mono tabular-nums font-bold gv-text leading-tight">
-            {kpis.mostSigMulti ? `p = ${formatPValue(kpis.mostSigMulti.pValue)}` : '—'}
+            {kpis.mostSigMulti ? (
+              <button
+                type="button"
+                className="hover:underline gv-ring rounded"
+                aria-label={`Inspect lowest ${multiSetMode} P value for ${kpis.mostSigMulti.expression}`}
+                onClick={() => onInspectOverlap(kpis.mostSigMulti.mask, multiSetMode, 'multi')}
+              >
+                p = {formatPValue(kpis.mostSigMulti.pValue)}
+              </button>
+            ) : '—'}
           </div>
           <div className="mt-1 text-xs gv-text-muted truncate font-mono tabular-nums">
             {kpis.mostSigMulti
@@ -147,10 +184,15 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
         </div>
       </div>
 
+      <p className="text-body gv-text-muted">
+        Select a count, P value or BH q value to inspect and download its genes.
+        Inclusive intersections can include other sets. Exclusive regions contain only the selected sets.
+      </p>
+
       {/* Pairwise Overlap Table */}
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold gv-text">Pairwise Overlap Matrix</h3>
+          <h3 className="text-sm font-semibold gv-text">Pairwise Overlap Matrix (Inclusive)</h3>
           <button
             type="button"
             onClick={onExportPairwiseCsv}
@@ -188,6 +230,8 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
               ) : (
                 analysis.pairwise.map((row) => {
                   const pairMask = (1 << row.indexA) | (1 << row.indexB);
+                  const inspect = () => onInspectOverlap(pairMask, 'inclusive');
+                  const region = `inclusive intersection of ${row.nameA} and ${row.nameB}`;
                   const sig = row.fdr !== null && row.fdr < 0.05 && row.sharedCount > 0;
                   return (
                     <tr
@@ -197,7 +241,7 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
                       <th scope="row" className="py-1.5 px-2.5 font-medium gv-text whitespace-nowrap">
                         <button
                           type="button"
-                          onClick={() => onInspectOverlap(pairMask, 'inclusive')}
+                          onClick={inspect}
                           className="text-left hover:underline gv-accent-text gv-ring rounded"
                         >
                           <span className="font-mono font-bold">{row.letterA}</span> ({row.nameA}) ∩{' '}
@@ -207,7 +251,7 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
                       <td className="py-1.5 px-2.5 text-right font-mono tabular-nums font-semibold gv-text">
                         <button
                           type="button"
-                          onClick={() => onInspectOverlap(pairMask, 'inclusive')}
+                          onClick={inspect}
                           aria-label={`Inspect ${row.sharedCount} shared genes between ${row.nameA} and ${row.nameB}`}
                           className="inline-flex items-center justify-end px-1.5 py-0.5 rounded gv-accent-text hover:underline gv-ring"
                         >
@@ -227,14 +271,14 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
                         {formatFoldEnrichment(row.foldEnrichment)}
                       </td>
                       <td className="py-1.5 px-2.5 text-right font-mono tabular-nums gv-text-secondary">
-                        {formatPValue(row.pValue)}
+                        <InspectProbability value={row.pValue} metric="P" region={region} inspect={inspect} />
                       </td>
                       <td
                         className={`py-1.5 px-2.5 text-right font-mono tabular-nums ${
                           sig ? 'font-bold gv-accent-text' : 'gv-text-muted'
                         }`}
                       >
-                        {formatPValue(row.fdr)}
+                        <InspectProbability value={row.fdr} metric="BH q" region={region} inspect={inspect} />
                       </td>
                     </tr>
                   );
@@ -259,6 +303,7 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
             >
               <button
                 type="button"
+                aria-pressed={multiSetMode === 'inclusive'}
                 onClick={() => onChangeMultiSetMode('inclusive')}
                 className={`px-2 py-0.5 text-xs font-medium rounded transition-colors ${
                   multiSetMode === 'inclusive'
@@ -270,6 +315,7 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
               </button>
               <button
                 type="button"
+                aria-pressed={multiSetMode === 'exclusive'}
                 onClick={() => onChangeMultiSetMode('exclusive')}
                 className={`px-2 py-0.5 text-xs font-medium rounded transition-colors ${
                   multiSetMode === 'exclusive'
@@ -320,13 +366,15 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
                 </tr>
               ) : (
                 multiRows.map((row) => {
+                  const inspect = () => onInspectOverlap(row.mask, multiSetMode, 'multi');
+                  const region = `${multiSetMode} ${row.expression}`;
                   const sig = row.fdr < 0.05;
                   return (
                     <tr key={row.mask} className="gv-row-hover transition-colors">
                       <th scope="row" className="py-1.5 px-2.5 font-medium gv-text">
                         <button
                           type="button"
-                          onClick={() => onInspectOverlap(row.mask, multiSetMode, 'multi')}
+                          onClick={inspect}
                           className="text-left hover:underline gv-accent-text gv-ring rounded"
                         >
                           <span className="font-mono font-semibold">{row.expression}</span>
@@ -339,8 +387,8 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
                       <td className="py-1.5 px-2.5 text-right font-mono tabular-nums font-semibold gv-text">
                         <button
                           type="button"
-                          onClick={() => onInspectOverlap(row.mask, multiSetMode, 'multi')}
-                          aria-label={`Inspect ${row.observed} genes in ${row.expression}`}
+                          onClick={inspect}
+                          aria-label={`Inspect ${row.observed} genes in ${region}`}
                           className="inline-flex items-center justify-end px-1.5 py-0.5 rounded gv-accent-text hover:underline gv-ring"
                         >
                           {row.observed.toLocaleString()}
@@ -355,14 +403,14 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
                         {formatFoldEnrichment(row.foldEnrichment)}
                       </td>
                       <td className="py-1.5 px-2.5 text-right font-mono tabular-nums gv-text-secondary">
-                        {formatPValue(row.pValue)}
+                        <InspectProbability value={row.pValue} metric="P" region={region} inspect={inspect} />
                       </td>
                       <td
                         className={`py-1.5 px-2.5 text-right font-mono tabular-nums ${
                           sig ? 'font-bold gv-accent-text' : 'gv-text-muted'
                         }`}
                       >
-                        {formatPValue(row.fdr)}
+                        <InspectProbability value={row.fdr} metric="BH q" region={region} inspect={inspect} />
                       </td>
                     </tr>
                   );

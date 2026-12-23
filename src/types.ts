@@ -26,6 +26,9 @@ export type FontFamilyOption = 'sans' | 'serif' | 'mono';
  */
 export type CanvasBackground = 'white' | 'transparent' | 'dark';
 
+/** Lookup metadata only. Analysis and exports retain the original identifiers. */
+export type GeneIdentifierType = 'symbol' | 'ncbi-gene-id' | 'ensembl-gene-id' | 'unknown';
+
 /** Supported passive outbound gene lookup databases (standard `<a href>` links only). */
 export type DatabaseTarget =
   | 'ncbi-gene'

@@ -11,21 +11,21 @@ import {
   Code2,
   Copy,
   Download,
-  ExternalLink,
   FileSpreadsheet,
   Search,
 } from 'lucide-react';
 import type {
   DatabaseTarget,
+  GeneIdentifierType,
   OverlapAnalysis,
   RegionMode,
   SpeciesId,
 } from '../types';
 import {
   DATABASE_OPTIONS,
-  buildGeneOutboundUrl,
   getSpeciesMeta,
 } from '../utils/links';
+import { GeneLink } from './GeneLink';
 
 export type ExplorerSelection =
   | { kind: 'union' }
@@ -38,6 +38,7 @@ interface ExplorerSectionProps {
   onChangeSelection: (sel: ExplorerSelection) => void;
   regionMode: RegionMode;
   onChangeRegionMode: (mode: RegionMode) => void;
+  identifierType?: GeneIdentifierType;
   database: DatabaseTarget;
   species: SpeciesId;
   onExportRegionTxt: (label: string, genes: string[]) => void;
@@ -53,6 +54,7 @@ export const ExplorerSection: React.FC<ExplorerSectionProps> = ({
   onChangeSelection,
   regionMode,
   onChangeRegionMode,
+  identifierType,
   database,
   species,
   onExportRegionTxt,
@@ -172,7 +174,7 @@ export const ExplorerSection: React.FC<ExplorerSectionProps> = ({
             Interactive Gene &amp; Region Explorer
           </h2>
           <p className="text-body gv-text-muted mt-0.5">
-            Clicking any gene opens <span className="font-medium gv-text">{dbLabel}</span> ({spMeta.label}) in a new tab. No automatic lookups are ever performed.
+            Available gene links open <span className="font-medium gv-text">{dbLabel}</span> ({spMeta.label}) in a new tab. No automatic lookups are ever performed.
           </p>
         </div>
 
@@ -371,16 +373,13 @@ export const ExplorerSection: React.FC<ExplorerSectionProps> = ({
       ) : viewMode === 'chips' ? (
         <div className="flex flex-wrap gap-1.5 max-h-72 overflow-y-auto p-0.5">
           {visibleGenes.map((gene, idx) => (
-            <a
+            <GeneLink
               key={`${gene}-${idx}`}
-              href={buildGeneOutboundUrl(gene, database, species)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 px-2 py-0.5 text-sm leading-relaxed font-mono font-medium gv-surface-alt gv-text border rounded hover:border-current hover:gv-accent-soft transition-colors gv-ring"
-            >
-              <span>{gene}</span>
-              <ExternalLink className="w-2.5 h-2.5 gv-text-muted shrink-0" aria-hidden="true" />
-            </a>
+              gene={gene}
+              identifierType={identifierType}
+              database={database}
+              species={species}
+            />
           ))}
         </div>
       ) : (
@@ -391,7 +390,7 @@ export const ExplorerSection: React.FC<ExplorerSectionProps> = ({
             </caption>
             <thead className="sticky top-0 z-10 gv-surface-alt border-b gv-border gv-text-secondary">
               <tr>
-                <th scope="col" className="py-1.5 px-2.5 font-semibold">Gene Symbol</th>
+                <th scope="col" className="py-1.5 px-2.5 font-semibold">{identifierType === 'ncbi-gene-id' ? 'NCBI Gene ID' : 'Gene identifier'}</th>
                 {analysis.sets.map((s) => (
                   <th key={s.id} scope="col" className="py-1.5 px-2 font-semibold text-center font-mono">
                     {s.letter}
@@ -402,8 +401,6 @@ export const ExplorerSection: React.FC<ExplorerSectionProps> = ({
             </thead>
             <tbody className="divide-y gv-divider">
               {visibleGenes.map((gene, idx) => {
-                const lookupKey =
-                  analysis.sets.find((s) => s.genes.includes(gene)) ? gene : gene;
                 return (
                   <tr key={`${gene}-${idx}`} className="gv-row-hover">
                     <th scope="row" className="py-1 px-2.5 font-mono font-semibold gv-text">
@@ -427,15 +424,13 @@ export const ExplorerSection: React.FC<ExplorerSectionProps> = ({
                       );
                     })}
                     <td className="py-1 px-2.5 text-right">
-                      <a
-                        href={buildGeneOutboundUrl(lookupKey, database, species)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 gv-accent-text hover:underline font-medium"
-                      >
-                        {dbLabel}
-                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                      </a>
+                      <GeneLink
+                        table
+                        gene={gene}
+                        identifierType={identifierType}
+                        database={database}
+                        species={species}
+                      />
                     </td>
                   </tr>
                 );

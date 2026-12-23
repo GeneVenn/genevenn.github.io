@@ -4,16 +4,19 @@
  * bundled locally so first-time users and offline tutorials work without network access.
  */
 
-import type { GeneSetInput, PaletteId, VizMode } from '../types';
+import type { GeneIdentifierType, GeneSetInput, PaletteId, VizMode } from '../types';
 import { SET_LETTERS, getPaletteColor } from '../utils/palettes';
 
 export interface ExampleDataset {
   id: string;
+  identifierType?: GeneIdentifierType;
   label: string;
   description: string;
   title: string;
   recommendedViz: VizMode;
   universeSize: number;
+  backgroundList?: string;
+  provenance?: { accessions: string[]; rule: string };
   sets: Array<{ name: string; genes: string[] }>;
 }
 

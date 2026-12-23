@@ -17,6 +17,9 @@ import {
   Terminal,
 } from 'lucide-react';
 
+import { companion, exampleHash, exercise, rankingRule, studies, thresholdRule } from '../data/webExamples';
+import { geoSeriesUrl } from '../utils/links';
+
 interface TutorialOverlayProps {
   open: boolean;
   onClose: () => void;
@@ -28,6 +31,7 @@ const TOC_ITEMS = [
   { id: 'guide-visualizations', label: '2. Choosing the Right Visualization' },
   { id: 'guide-metrics', label: '3. Metrics & Exact Formulas' },
   { id: 'guide-worked-example', label: '4. Worked Mini-Example' },
+  { id: 'guide-exercise', label: exercise.label },
   { id: 'guide-interpretation', label: '5. Interpretation & Common Pitfalls' },
   { id: 'guide-privacy', label: '6. Privacy, Zero-Network & Verification' },
   { id: 'guide-accessibility', label: '7. Accessibility, Keyboard & FAQ' },
@@ -426,6 +430,58 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
             </p>
           </section>
 
+          <section id="guide-exercise" className="scroll-mt-20 gv-surface border gv-border rounded-lg p-6 space-y-3 text-body">
+            <h2 className="text-section tracking-tight font-semibold gv-text">{exercise.label}</h2>
+            <p>
+              <a href={exampleHash(exercise)} target="_blank" rel="noopener noreferrer" className="gv-accent-text underline gv-ring">
+                Open the exploratory example in a new tab
+              </a>{' '}
+              or choose it from <strong>Example</strong>. The three human muscle studies compare recovery with baseline
+              using paired limma models and a background of 17,380 Entrez Gene IDs tested in all three studies.
+            </p>
+            <ul className="list-disc pl-5 space-y-1">
+              {[
+                'Sprint exercise, 140 minutes after the last sprint',
+                'Normal glucose tolerance, 3 hours after cycling',
+                'Untrained participants, 3 hours after cycling with baseline 24 hours before the bout',
+              ].map((description, i) => (
+                <li key={studies[i]}>
+                  <strong>{'ABC'[i]}</strong> ·{' '}
+                  <a className="gv-accent-text underline gv-ring" href={geoSeriesUrl(studies[i])} target="_blank" rel="noopener noreferrer">
+                    {studies[i]}
+                  </a>{' '}— {description}
+                </li>
+              ))}
+            </ul>
+            <p>{rankingRule}</p>
+            <ol className="list-decimal pl-5 space-y-2">
+              <li>
+                In <strong>Statistics</strong>, select <strong>35</strong> for A ∩ C in the pairwise table.
+                This inclusive intersection includes 13 genes also present in B. Select <strong>Exclusive</strong> in
+                the inspector to see the <strong>22</strong> genes in A and C only. Choose <strong>Download .txt</strong>
+                {' '}to save those IDs.
+              </li>
+              <li>
+                Close the inspector and select <strong>13</strong> under <strong>Core Overlap</strong>.
+                These genes rank in the top 100 in all three studies. The joint test compares that count with
+                independent random lists of the same sizes. It does not establish individual gene significance.
+              </li>
+            </ol>
+            <p>
+              <strong>Shared genes (Entrez ID)</strong>{' '}
+              ETS2 (2114), IFRD1 (3475), JUNB (3726), KCNQ4 (9132), MAP3K2 (10746), NFIL3 (4783),
+              NR4A3 (8013), PCNT (5116), PPARGC1A (10891), PRKAG2 (51422), SLC38A1 (81539),
+              STOM (2040) and VEGFA (7422).
+            </p>
+            <p>
+              <a href={exampleHash(companion)} target="_blank" rel="noopener noreferrer" className="gv-accent-text underline gv-ring">
+                Open the original companion analysis in a new tab
+              </a>. {thresholdRule} The three lists have 110, 1 and 557 genes respectively.
+              Only PPARGC1A (10891) meets both thresholds in all three.
+            </p>
+            <p>Use <strong>Export → Analysis bundle (.zip)</strong> to save the lists, background, settings and results together.</p>
+          </section>
+
           {/* Section 5 */}
           <section id="guide-interpretation" className="scroll-mt-20 gv-surface border gv-border rounded-lg p-6 space-y-3">
             <h2 className="text-section tracking-tight font-semibold gv-text">5. How to Interpret Results &amp; Common Pitfalls</h2>
@@ -509,7 +565,10 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
               <div>
                 <p className="font-semibold gv-text">Why does Share #Link warn on very large datasets?</p>
                 <p className="gv-text-muted">
-                  Because GeneVenn 2.0 has no server database, <code className="font-mono">Share #Link</code> compresses your sets into the local URL <code className="font-mono">#hash</code> fragment. Browsers cap practical URL lengths (~8,000 characters); for multi-thousand gene lists, export a Binary Matrix (<code className="font-mono">.csv</code> or <code className="font-mono">.xlsx</code>) instead.
+                  <code className="font-mono">Share #Link</code> uses a short link for the original exercise example.
+                  Other workspaces store the lists in the URL fragment, with a practical limit of about 8,000 characters.
+                  For large lists or a custom background, use <strong>Export → Analysis bundle (.zip)</strong>.
+                  The ZIP contains all input identifiers and should be shared only with intended recipients.
                 </p>
               </div>
               <div>

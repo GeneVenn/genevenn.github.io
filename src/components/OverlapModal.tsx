@@ -11,21 +11,21 @@ import {
   Check,
   Copy,
   Download,
-  ExternalLink,
   Search,
   X,
 } from 'lucide-react';
 import type {
   DatabaseTarget,
+  GeneIdentifierType,
   OverlapAnalysis,
   RegionMode,
   SpeciesId,
 } from '../types';
 import {
   DATABASE_OPTIONS,
-  buildGeneOutboundUrl,
   getSpeciesMeta,
 } from '../utils/links';
+import { GeneLink } from './GeneLink';
 import { formatFoldEnrichment, formatPValue, formatRegionExpression } from '../utils/stats';
 
 export interface OverlapModalState {
@@ -37,6 +37,7 @@ export interface OverlapModalState {
 interface OverlapModalProps {
   modalState: OverlapModalState | null;
   analysis: OverlapAnalysis;
+  identifierType?: GeneIdentifierType;
   database: DatabaseTarget;
   species: SpeciesId;
   onClose: () => void;
@@ -48,6 +49,7 @@ interface OverlapModalProps {
 export const OverlapModal: React.FC<OverlapModalProps> = ({
   modalState,
   analysis,
+  identifierType,
   database,
   species,
   onClose,
@@ -147,17 +149,18 @@ export const OverlapModal: React.FC<OverlapModalProps> = ({
     );
     const slug = `${region.setIndices.map((i) => analysis.sets[i].letter).join('_')}_${effectiveMode}`;
 
-    let statBadge: { expected: number; fe: number; fdr: number } | null = null;
+    let statBadge: { expected: number; fe: number; p: number; fdr: number } | null = null;
     if (analysis.background.isValid && region.setIndices.length >= 2) {
       if (modalState?.family !== 'multi' && effectiveMode === 'inclusive' && region.setIndices.length === 2) {
         const [a, b] = region.setIndices;
         const pair = analysis.pairwise.find(
           (p) => (p.indexA === a && p.indexB === b) || (p.indexA === b && p.indexB === a)
         );
-        if (pair && pair.expectedCount !== null && pair.foldEnrichment !== null && pair.fdr !== null) {
+        if (pair && pair.expectedCount !== null && pair.foldEnrichment !== null && pair.fdr !== null && pair.pValue !== null) {
           statBadge = {
             expected: pair.expectedCount,
             fe: pair.foldEnrichment,
+            p: pair.pValue,
             fdr: pair.fdr,
           };
         }
@@ -172,6 +175,7 @@ export const OverlapModal: React.FC<OverlapModalProps> = ({
           statBadge = {
             expected: multi.expected,
             fe: multi.foldEnrichment,
+            p: multi.pValue,
             fdr: multi.fdr,
           };
         }
@@ -221,7 +225,7 @@ export const OverlapModal: React.FC<OverlapModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="overlap-modal-title"
-        className="gv-surface border rounded-lg shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden"
+        className="gv-surface border rounded-lg shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-y-auto"
       >
         {/* Header */}
         <div className="px-5 py-3.5 border-b gv-border flex items-start justify-between gap-3">
@@ -231,7 +235,7 @@ export const OverlapModal: React.FC<OverlapModalProps> = ({
                 id="overlap-modal-title"
                 className="text-section tracking-tight font-semibold gv-text font-mono"
               >
-                {regionDetails.expression}
+                {effectiveMode === 'inclusive' ? 'Inclusive intersection' : 'Exclusive region'} · {regionDetails.expression}
               </h2>
               <span className="text-sm font-mono tabular-nums font-semibold gv-accent-soft border px-2 py-0.5 rounded">
                 {regionDetails.genes.length.toLocaleString()} genes · {regionDetails.pct.toFixed(1)}% of union
@@ -255,6 +259,10 @@ export const OverlapModal: React.FC<OverlapModalProps> = ({
                   <strong className="gv-text">
                     {formatFoldEnrichment(regionDetails.statBadge.fe)}
                   </strong>
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>
+                  P = <strong className="gv-text">{formatPValue(regionDetails.statBadge.p)}</strong>
                 </span>
                 <span aria-hidden="true">·</span>
                 <span>
@@ -340,11 +348,11 @@ export const OverlapModal: React.FC<OverlapModalProps> = ({
         </div>
 
         {/* Gene List */}
-        <div className="flex-1 overflow-y-auto px-5 py-3.5 space-y-2.5">
+        <div className="flex-1 min-h-28 overflow-y-auto px-5 py-3.5 space-y-2.5">
           <div className="flex items-center justify-between text-xs gv-text-muted">
             <span>
               Showing <strong className="font-mono tabular-nums gv-text">{filteredGenes.length.toLocaleString()}</strong>{' '}
-              matching genes
+              matching {identifierType === 'ncbi-gene-id' ? 'NCBI Gene IDs' : 'genes'}
             </span>
             <span>
               Links open <strong className="gv-text">{dbLabel}</strong> ({spMeta.label})
@@ -358,16 +366,13 @@ export const OverlapModal: React.FC<OverlapModalProps> = ({
           ) : (
             <div className="flex flex-wrap gap-1.5">
               {visibleGenes.map((gene, idx) => (
-                <a
+                <GeneLink
                   key={`${gene}-${idx}`}
-                  href={buildGeneOutboundUrl(gene, database, species)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 px-2 py-0.5 text-sm leading-relaxed font-mono font-medium gv-surface-alt gv-text border rounded hover:gv-accent-soft transition-colors gv-ring"
-                >
-                  <span>{gene}</span>
-                  <ExternalLink className="w-2.5 h-2.5 gv-text-muted shrink-0" aria-hidden="true" />
-                </a>
+                  gene={gene}
+                  identifierType={identifierType}
+                  database={database}
+                  species={species}
+                />
               ))}
             </div>
           )}
@@ -386,7 +391,7 @@ export const OverlapModal: React.FC<OverlapModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-5 py-3 gv-surface-alt border-t gv-border flex flex-wrap items-center justify-between gap-2">
+        <div className="px-5 py-3 gv-surface-alt border-t gv-border flex shrink-0 flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
@@ -413,13 +418,22 @@ export const OverlapModal: React.FC<OverlapModalProps> = ({
 
             <button
               type="button"
-              disabled={filteredGenes.length === 0}
-              onClick={() => onDownloadTxt(regionDetails.slug, filteredGenes)}
+              disabled={regionDetails.genes.length === 0}
+              onClick={() => onDownloadTxt(regionDetails.slug, regionDetails.genes)}
               className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium gv-btn-secondary border rounded disabled:opacity-45 transition-colors gv-ring"
             >
               <Download className="w-3 h-3 gv-text-muted" aria-hidden="true" />
-              Download .txt
+              Download .txt ({regionDetails.genes.length})
             </button>
+            {filteredGenes.length > 0 && filteredGenes.length < regionDetails.genes.length && (
+              <button
+                type="button"
+                onClick={() => onDownloadTxt(`${regionDetails.slug}_filtered`, filteredGenes)}
+                className="px-2 py-1 text-xs gv-btn-secondary border rounded gv-ring"
+              >
+                Download filtered ({filteredGenes.length})
+              </button>
+            )}
           </div>
 
           <button

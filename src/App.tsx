@@ -27,6 +27,8 @@ import {
   buildGeneSetInputsFromExample,
   type ExampleDataset,
 } from './data/examples';
+import { exampleBackground, exampleFromHash, exampleHash, exercise, matchingExercise, matchingExerciseLists } from './data/webExamples';
+import { buildAnalysisBundle } from './utils/analysisBundle';
 import { SET_LETTERS, getPaletteColor } from './utils/palettes';
 import { parseGeneSetInput } from './utils/parser';
 import { LICENSE_NOTICE, ORIGINAL_CITATION, SOFTWARE_ATTRIBUTION } from './utils/regionQuery';
@@ -43,6 +45,7 @@ import {
   type ThemeMode,
 } from './utils/theme';
 import {
+  downloadBlob,
   buildMultiSetStatsCsv,
   buildPairwiseStatsCsv,
   exportBinaryMatrixCsv,
@@ -170,11 +173,10 @@ export default function App() {
       setDebouncedInputs(decoded.payload.sets);
       setHygiene(decoded.payload.hygiene);
       setStyle(decoded.payload.style);
-      setBackground({
-        mode: 'size',
-        universeSize: decoded.payload.universeSize,
-        customListText: '',
-      });
+      const { backgroundExampleId, universeSize } = decoded.payload;
+      setBackground(backgroundExampleId === exercise.id && universeSize === exercise.universeSize
+        ? exampleBackground(exercise)
+        : { mode: 'size', universeSize, customListText: '' });
       setDatabase(decoded.payload.database);
       setSpecies(decoded.payload.species);
       setNotice({
@@ -200,6 +202,7 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [inputs]);
 
+  const identifierType = useMemo(() => matchingExerciseLists(debouncedInputs)?.identifierType, [debouncedInputs]);
   const parsedSets = useMemo(
     () => debouncedInputs.map((inp) => parseGeneSetInput(inp, hygiene)),
     [debouncedInputs, hygiene]
@@ -311,27 +314,40 @@ export default function App() {
   }, [announce]);
 
   const handleLoadExample = useCallback(
-    (example: ExampleDataset) => {
-      const nextInputs = buildGeneSetInputsFromExample(example, style.palette);
+    (example: ExampleDataset, palette: PaletteId) => {
+      const nextInputs = buildGeneSetInputsFromExample(example, palette);
       setInputs(nextInputs);
       setDebouncedInputs(nextInputs);
       setVizMode(example.recommendedViz);
       setStyle((prev) => ({ ...prev, title: example.title }));
-      setBackground({
-        mode: 'size',
-        universeSize: example.universeSize,
-        customListText: '',
-      });
+      setBackground(exampleBackground(example));
+      setMultiSetMode('inclusive');
+      setRegionMode('exclusive');
+      setOverlapModal(null);
+      if (example.provenance) {
+        setSpecies('human');
+        setDatabase('ncbi-gene');
+      }
       setLabelOffsets({});
       setExplorerSelection({ kind: 'core' });
       setNotice({
         kind: 'info',
-        message: `Loaded example dataset: ${example.label}.`,
+        message: example.provenance ? `${example.label}. ${example.description}` : `Loaded example dataset: ${example.label}.`,
       });
       announce(`Loaded example dataset ${example.label}.`);
     },
-    [style.palette, announce]
+    [announce]
   );
+
+  useEffect(() => {
+    const restoreExample = () => {
+      const example = exampleFromHash(window.location.hash);
+      if (example) handleLoadExample(example, DEFAULT_STYLE.palette);
+    };
+    restoreExample();
+    window.addEventListener('hashchange', restoreExample);
+    return () => window.removeEventListener('hashchange', restoreExample);
+  }, [handleLoadExample]);
 
   const handleApplyPalette = useCallback((paletteId: PaletteId) => {
     setStyle((prev) => ({ ...prev, palette: paletteId }));
@@ -425,12 +441,25 @@ export default function App() {
       setNotice({ kind: 'warning', message: analysis.background.warning ?? 'Invalid background.' });
       return;
     }
-    const res = encodeStateToHash({
+    const example = matchingExercise(inputs, background);
+    // Short links identify the original example. Customized workspaces retain
+    // their settings in the standard payload and refer to the bundled background.
+    const defaultView = example && vizMode === example.recommendedViz &&
+      species === 'human' && database === 'ncbi-gene' &&
+      JSON.stringify(style) === JSON.stringify({ ...DEFAULT_STYLE, title: example.title }) &&
+      JSON.stringify(hygiene) === JSON.stringify(DEFAULT_HYGIENE) &&
+      inputs.every((input, i) => input.color === getPaletteColor(DEFAULT_STYLE.palette, i));
+    const hash = defaultView && exampleHash(example);
+    const res = hash ? {
+      ok: true, hash, url: new URL(hash, window.location.href).href, length: hash.length,
+    } : encodeStateToHash({
       vizMode,
       sets: inputs,
       hygiene,
       style,
       background: { ...background, universeSize: analysis.background.effectiveN },
+      backgroundExampleId: background.mode === 'list' && background.customListText === exercise.backgroundList
+        ? exercise.id : undefined,
       database,
       species,
     });
@@ -572,6 +601,23 @@ export default function App() {
     window.print();
   }, []);
 
+  const handleExportBundle = () => {
+    // A paste may still be waiting for the input debounce. Never mix new inputs with stale statistics.
+    const current = inputs === debouncedInputs ? analysis : computeOverlapAnalysis(
+      filterActiveParsedSets(inputs.map(input => parseGeneSetInput(input, hygiene))), background, hygiene
+    );
+    if (!current.background.isValid || current.sets.length < 2) {
+      setNotice({ kind: 'warning', message: current.background.warning ?? 'Enter at least two gene lists to export an analysis.' });
+      return;
+    }
+    const bundle = buildAnalysisBundle(current, {
+      inputs, background, hygiene, style, vizMode, multiSetMode, regionMode, database, species,
+      example: matchingExercise(inputs, background),
+    });
+    downloadBlob(bundle, 'genevenn-analysis.zip');
+    announce('Downloaded the analysis bundle with complete inputs, settings and results.');
+  };
+
   const handleExportBinaryCsv = useCallback(() => {
     exportBinaryMatrixCsv(analysis, 'genevenn-binary-matrix.csv');
     announce('Downloaded binary presence/absence matrix CSV.');
@@ -671,11 +717,15 @@ export default function App() {
         accent={accent}
         onChangeThemeMode={setThemeMode}
         onChangeAccent={setAccent}
-        onLoadExample={handleLoadExample}
+        onLoadExample={example => {
+          handleLoadExample(example, style.palette);
+          window.history.replaceState(null, '', exampleHash(example));
+        }}
         onShareLink={handleShareLink}
         onExportSvg={handleExportSvg}
         onExportPng={handleExportPng}
         onPrintPdf={handlePrintPdf}
+        onExportBundle={handleExportBundle}
         onExportBinaryCsv={handleExportBinaryCsv}
         onExportBinaryXlsx={handleExportBinaryXlsx}
         onExportPairwiseCsv={handleExportPairwiseCsv}
@@ -797,6 +847,7 @@ export default function App() {
 
           {/* Section 4: Interactive Gene & Region Explorer */}
           <ExplorerSection
+            identifierType={identifierType}
             analysis={analysis}
             selection={explorerSelection}
             onChangeSelection={setExplorerSelection}
@@ -851,6 +902,7 @@ export default function App() {
 
       {/* Modals & Overlays */}
       <OverlapModal
+        identifierType={identifierType}
         modalState={overlapModal}
         analysis={analysis}
         database={database}

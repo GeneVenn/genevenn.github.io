@@ -52,7 +52,7 @@ export interface ShareablePayload {
   sets: ShareableSetEntry[];
   hygiene: HygieneOptions;
   style: StyleOptions;
-  background: { mode: 'size' | 'list'; universeSize: number };
+  background: { mode: 'size' | 'list'; universeSize: number; exampleId?: string };
   database: DatabaseTarget;
   species: SpeciesId;
 }
@@ -73,6 +73,7 @@ export interface DecodeShareResult {
     hygiene: HygieneOptions;
     style: StyleOptions;
     universeSize: number;
+    backgroundExampleId?: string;
     database: DatabaseTarget;
     species: SpeciesId;
   };
@@ -282,6 +283,7 @@ export function validateShareablePayload(raw: unknown): {
       hygiene,
       style,
       universeSize,
+      backgroundExampleId: typeof rawBg.exampleId === 'string' ? rawBg.exampleId : undefined,
       database,
       species,
     },
@@ -295,6 +297,7 @@ export function encodeStateToHash(
     hygiene: HygieneOptions;
     style: StyleOptions;
     background: BackgroundConfig;
+    backgroundExampleId?: string;
     database: DatabaseTarget;
     species: SpeciesId;
   },
@@ -316,6 +319,7 @@ export function encodeStateToHash(
     background: {
       mode: 'size',
       universeSize: state.background.universeSize,
+      exampleId: state.backgroundExampleId,
     },
     database: state.database,
     species: state.species,
@@ -347,7 +351,7 @@ export function encodeStateToHash(
       url: `${baseUrl}${hash}`,
       length: hash.length,
       warning:
-        state.background.mode === 'list' && state.background.customListText.trim()
+        !state.backgroundExampleId && state.background.mode === 'list' && state.background.customListText.trim()
           ? 'Note: Custom background gene lists are excluded from #hash links to keep URLs compact.'
           : undefined,
     };
