@@ -68,6 +68,13 @@ describe('Cross-Interface Parity: Core TS === CLI === MCP === #hash Share Link',
 
     expect(coreAnalysis.unionKeys.length).toBe(141);
     expect(coreAnalysis.coreKeys.length).toBe(20);
+    // Independent R dhyper/phyper full-tail sum and p.adjust(..., "BH").
+    const core = coreAnalysis.multiSetInclusive.find(r => r.mask === 7)!;
+    expect(core.pValue / 8.096191233195495e-83).toBeCloseTo(1, 9);
+    expect(core.fdr / 3.238476493278198e-82).toBeCloseTo(1, 9);
+    const abOnly = coreAnalysis.multiSetExclusive.find(r => r.mask === 3)!;
+    expect(abOnly.pValue / 5.875114901933535e-21).toBeCloseTo(1, 9);
+    expect(abOnly.fdr / 7.833486535911379e-21).toBeCloseTo(1, 9);
 
     // 2. CLI compare + region
     const cliStdout = execFileSync(
@@ -208,8 +215,8 @@ describe('Cross-Interface Parity: Core TS === CLI === MCP === #hash Share Link',
       for (let i = 0; i < coreAnalysis.pairwise.length; i++) {
         expect(hashAnalysis.pairwise[i].sharedCount).toBe(coreAnalysis.pairwise[i].sharedCount);
         expect(hashAnalysis.pairwise[i].jaccard).toBeCloseTo(coreAnalysis.pairwise[i].jaccard, 12);
-        expect(hashAnalysis.pairwise[i].pValue).toBeCloseTo(coreAnalysis.pairwise[i].pValue, 12);
-        expect(hashAnalysis.pairwise[i].fdr).toBeCloseTo(coreAnalysis.pairwise[i].fdr, 12);
+        expect(hashAnalysis.pairwise[i].pValue).toBe(coreAnalysis.pairwise[i].pValue);
+        expect(hashAnalysis.pairwise[i].fdr).toBe(coreAnalysis.pairwise[i].fdr);
       }
     }
 
@@ -230,9 +237,9 @@ describe('Cross-Interface Parity: Core TS === CLI === MCP === #hash Share Link',
         expect(got.sharedCount).toBe(ref.sharedCount);
         expect(got.jaccard).toBeCloseTo(ref.jaccard, 10);
         expect(got.overlapCoeff).toBeCloseTo(ref.overlapCoeff, 10);
-        expect(got.foldEnrichment).toBeCloseTo(ref.foldEnrichment, 10);
-        expect(got.pValue).toBeCloseTo(ref.pValue, 10);
-        expect(got.fdr).toBeCloseTo(ref.fdr, 10);
+        expect(got.foldEnrichment).toBe(ref.foldEnrichment);
+        expect(got.pValue).toBe(ref.pValue);
+        expect(got.fdr).toBe(ref.fdr);
       }
 
       expect(candidate.multiSetInclusive.length).toBe(coreAnalysis.multiSetInclusive.length);
@@ -242,9 +249,9 @@ describe('Cross-Interface Parity: Core TS === CLI === MCP === #hash Share Link',
         expect(got.mask).toBe(ref.mask);
         expect(got.observed).toBe(ref.observed);
         expect(got.expected).toBeCloseTo(ref.expected, 10);
-        expect(got.foldEnrichment).toBeCloseTo(ref.foldEnrichment, 10);
-        expect(got.pValue).toBeCloseTo(ref.pValue, 10);
-        expect(got.fdr).toBeCloseTo(ref.fdr, 10);
+        expect(got.foldEnrichment).toBe(ref.foldEnrichment);
+        expect(got.pValue).toBe(ref.pValue);
+        expect(got.fdr).toBe(ref.fdr);
       }
 
       expect(candidate.multiSetExclusive.length).toBe(coreAnalysis.multiSetExclusive.length);
@@ -254,9 +261,9 @@ describe('Cross-Interface Parity: Core TS === CLI === MCP === #hash Share Link',
         expect(got.mask).toBe(ref.mask);
         expect(got.observed).toBe(ref.observed);
         expect(got.expected).toBeCloseTo(ref.expected, 10);
-        expect(got.foldEnrichment).toBeCloseTo(ref.foldEnrichment, 10);
-        expect(got.pValue).toBeCloseTo(ref.pValue, 10);
-        expect(got.fdr).toBeCloseTo(ref.fdr, 10);
+        expect(got.foldEnrichment).toBe(ref.foldEnrichment);
+        expect(got.pValue).toBe(ref.pValue);
+        expect(got.fdr).toBe(ref.fdr);
       }
     }
 

@@ -137,10 +137,11 @@ export interface PairwiseStat {
   unionCount: number;
   jaccard: number;
   overlapCoeff: number;
-  expectedCount: number;
-  foldEnrichment: number;
-  pValue: number;
-  fdr: number;
+  /** Inference is unavailable for invalid backgrounds. */
+  expectedCount: number | null;
+  foldEnrichment: number | null;
+  pValue: number | null;
+  fdr: number | null;
 }
 
 export interface MultiSetStat {

@@ -187,7 +187,8 @@ function buildAnalysisFromMcpInputs(params: {
     customListText: '',
   };
 
-  if (params.backgroundFilePath && params.backgroundFilePath.trim()) {
+  if (params.backgroundFilePath !== undefined) {
+    if (!params.backgroundFilePath.trim()) throw new Error('Background file path cannot be empty.');
     const loadedBg = loadLocalGeneFile(params.backgroundFilePath);
     const parsedBg = parseGeneList(loadedBg.rawText, hygiene);
     if (parsedBg.uniqueCount === 0) {
@@ -231,6 +232,10 @@ function buildAnalysisFromMcpInputs(params: {
     throw new Error(
       `Invalid background size N=${analysis.background.declaredN}: must be >= observed union size (${analysis.background.unionCount}).`
     );
+  }
+
+  if (!analysis.background.isValid) {
+    throw new Error(analysis.background.warning ?? 'Invalid background.');
   }
 
   return { analysis, hygiene };
@@ -277,7 +282,7 @@ server.registerTool(
       const bestPair =
         analysis.pairwise.length > 0
           ? [...analysis.pairwise].sort(
-              (a, b) => b.jaccard - a.jaccard || a.pValue - b.pValue
+              (a, b) => b.jaccard - a.jaccard || (a.pValue ?? 1) - (b.pValue ?? 1)
             )[0]
           : null;
 

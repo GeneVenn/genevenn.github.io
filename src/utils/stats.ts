@@ -50,6 +50,7 @@ export function logGamma(z: number): number {
 
 // Incremental ln(n!) lookup table up to 100k; avoids repeated Lanczos calls during tail summations.
 const logFactCache: number[] = [0, 0];
+let logFactCorrection = 0;
 
 /**
  * Exact natural logarithm of `n!` (`ln(n!)`), memoized up to `n = 100,000`
@@ -64,7 +65,10 @@ export function logFactorial(n: number): number {
   }
   if (intN <= 100_000) {
     for (let i = logFactCache.length; i <= intN; i++) {
-      logFactCache[i] = logFactCache[i - 1] + Math.log(i);
+      // Compensated summation limits cancellation error in log-binomial ratios.
+      const term = Math.log(i) - logFactCorrection;
+      logFactCache[i] = logFactCache[i - 1] + term;
+      logFactCorrection = (logFactCache[i] - logFactCache[i - 1]) - term;
     }
     return logFactCache[intN];
   }
@@ -87,10 +91,7 @@ export function logSumExp(logValues: number[]): number {
   if (!Number.isFinite(maxVal)) return -Infinity;
   let sum = 0;
   for (let i = 0; i < logValues.length; i++) {
-    const diff = logValues[i] - maxVal;
-    if (diff > -745) {
-      sum += Math.exp(diff);
-    }
+    sum += Math.exp(logValues[i] - maxVal);
   }
   return maxVal + Math.log(sum);
 }
@@ -100,7 +101,7 @@ export function logSumExp(logValues: number[]): number {
  * P(X = x) = C(M, x) * C(N - M, n - x) / C(N, n)
  */
 export function logHypergeomPmf(x: number, N: number, M: number, n: number): number {
-  const minX = Math.max(0, n + M - N);
+  const minX = Math.max(0, n - (N - M));
   const maxX = Math.min(n, M);
   if (x < minX || x > maxX || N < 0 || M < 0 || n < 0 || M > N || n > N) {
     return -Infinity;
@@ -108,181 +109,80 @@ export function logHypergeomPmf(x: number, N: number, M: number, n: number): num
   return logChoose(M, x) + logChoose(N - M, n - x) - logChoose(N, n);
 }
 
-/**
- * Exact upper-tail Hypergeometric / one-sided Fisher's Exact test p-value:
- * P(X >= k) for drawing n items without replacement from N items containing M successes.
- */
+function checkMargins(k: number, N: number, sizes: number[]): void {
+  if (!Number.isSafeInteger(k) || !Number.isSafeInteger(N) || N < 1 ||
+      sizes.some(s => !Number.isSafeInteger(s) || s < 0 || s > N)) {
+    throw new RangeError('Expected an integer threshold, positive universe and set sizes in [0, N].');
+  }
+}
+
+/** One-sided Fisher test, including every feasible outcome at or above k. */
 export function hypergeomUpperTail(k: number, N: number, M: number, n: number): number {
-  if (k <= 0) return 1.0;
-  if (N <= 0 || M <= 0 || n <= 0) return 0.0;
-  const effN = Math.max(N, M, n);
-  const minX = Math.max(0, n + M - effN);
+  checkMargins(k, N, [M, n]);
+  if (k <= Math.max(0, n - (N - M))) return 1;
   const maxX = Math.min(n, M);
-  if (k <= minX) return 1.0;
-  if (k > maxX) return 0.0;
+  if (k > maxX) return 0;
 
   const logTerms: number[] = [];
   for (let x = k; x <= maxX; x++) {
-    logTerms.push(logHypergeomPmf(x, effN, M, n));
+    logTerms.push(logHypergeomPmf(x, N, M, n));
   }
-  const logP = logSumExp(logTerms);
-  if (!Number.isFinite(logP)) return 0.0;
-  const p = Math.exp(Math.min(0, logP));
-  return Math.max(0, Math.min(1, p));
+  return Math.exp(Math.min(0, logSumExp(logTerms)));
 }
 
-/**
- * Exact multi-set intersection upper-tail probability (SuperExactTest formulation, Wang et al. 2015):
- * Given m sets of sizes s_1, ..., s_m drawn independently without replacement from universe N,
- * computes P(|S_1 ∩ ... ∩ S_m| >= k) strictly in log-space.
- */
+function logAdd(a: number, b: number): number {
+  if (a === -Infinity) return b;
+  if (b === -Infinity) return a;
+  return Math.max(a, b) + Math.log1p(Math.exp(-Math.abs(a - b)));
+}
+
+/** P(|S₁ ∩ … ∩ Sₘ| ≥ k) for independent, uniform fixed-size subsets of N. */
 export function multiSetUpperTail(k: number, N: number, setSizes: number[]): number {
-  if (k <= 0) return 1.0;
-  if (setSizes.length === 0 || N <= 0) return 0.0;
+  if (setSizes.length === 2) return hypergeomUpperTail(k, N, setSizes[0], setSizes[1]);
+  checkMargins(k, N, setSizes);
+  if (k <= 0) return 1;
+  const sizes = [...setSizes].sort((a, b) => a - b);
+  const max = sizes[0];
+  if (!sizes.length || k > max) return 0;
+  // Even disjoint complements cannot remove more than their combined size.
+  const min = sizes.reduce((remaining, s) => remaining - (N - s), N);
+  if (k <= min) return 1;
 
-  const effN = Math.max(N, ...setSizes);
-  const sorted = [...setSizes].sort((a, b) => a - b);
-  const minSize = sorted[0];
-
-  if (k > minSize) return 0.0;
-  if (sorted.length === 1) {
-    return k <= sorted[0] ? 1.0 : 0.0;
+  // Intersections can only shrink. Keep every feasible size >= k, including
+  // rare intermediate states that may dominate a far upper tail.
+  let mass = new Float64Array(max - k + 1);
+  for (let u = k; u <= max; u++) {
+    mass[u - k] = logHypergeomPmf(u, N, sizes[0], sizes[1]);
   }
-  if (sorted.length === 2) {
-    return hypergeomUpperTail(k, effN, sorted[1], sorted[0]);
-  }
-
-  // Exact DP in log-space:
-  // State distribution over y = |S_1 ∩ ... ∩ S_j|, restricted to y >= k
-  // because any intermediate intersection < k can never yield final intersection >= k.
-  const maxSupport = Math.min(sorted[0], sorted[1]);
-  if (k > maxSupport) return 0.0;
-
-  // Step j = 1 -> 2: exact log PMF of Y_2 = |S_1 ∩ S_2| for y in [k, maxSupport]
-  const rangeSpan = maxSupport - k;
-  const EXACT_SPAN_LIMIT = 900;
-
-  // Represent active states as Map<size, logProb> for sparse/pruned exact log-space transitions
-  let currentLogDist = new Map<number, number>();
-  const initMin = Math.max(k, sorted[0] + sorted[1] - effN);
-
-  if (rangeSpan <= EXACT_SPAN_LIMIT) {
-    for (let y = initMin; y <= maxSupport; y++) {
-      const lp = logHypergeomPmf(y, effN, sorted[1], sorted[0]);
-      if (Number.isFinite(lp)) {
-        currentLogDist.set(y, lp);
+  for (let i = 2; i < sizes.length - 1; i++) {
+    const s = sizes[i];
+    const next = new Float64Array(mass.length).fill(-Infinity);
+    for (let u = k; u <= max; u++) {
+      if (mass[u - k] === -Infinity) continue;
+      for (let y = Math.max(k, u - (N - s)); y <= u; y++) {
+        next[y - k] = logAdd(next[y - k], mass[u - k] + logHypergeomPmf(y, N, s, u));
       }
     }
-  } else {
-    // Banded exact support around mode and tail for huge stress-test sets (e.g., 25,000 genes)
-    const mean = (sorted[0] * sorted[1]) / effN;
-    const std = Math.sqrt(
-      Math.max(1, sorted[0] * (sorted[1] / effN) * (1 - sorted[1] / effN))
-    );
-    const bandLo = Math.max(initMin, Math.floor(mean - 10 * std));
-    const bandHi = Math.min(maxSupport, Math.ceil(mean + 10 * std));
-    const tailHi = Math.min(maxSupport, k + 250);
-    const addRange = (lo: number, hi: number) => {
-      for (let y = lo; y <= hi; y++) {
-        if (!currentLogDist.has(y)) {
-          const lp = logHypergeomPmf(y, effN, sorted[1], sorted[0]);
-          if (Number.isFinite(lp)) currentLogDist.set(y, lp);
-        }
-      }
-    };
-    addRange(Math.max(initMin, k), tailHi);
-    addRange(bandLo, bandHi);
+    mass = next;
   }
 
-  // Recursively intersect with sets j = 2 .. m-1
-  for (let j = 2; j < sorted.length; j++) {
-    if (currentLogDist.size === 0) return 0.0;
-    const sj = sorted[j];
-
-    // Prune states contributing < e^-42 (~5.7e-19) relative to peak; well below 53-bit float precision.
-    let peakLog = -Infinity;
-    for (const lp of currentLogDist.values()) {
-      if (lp > peakLog) peakLog = lp;
+  // Given u surviving identifiers, the final overlap is >= k iff the kth
+  // member of the last set occurs in the first u positions of a random order.
+  // Accumulate that position's CDF once for all u, avoiding a nested tail sum.
+  const last = sizes[sizes.length - 1];
+  const denominator = logChoose(N, last);
+  let logTail = -Infinity;
+  let result = -Infinity;
+  for (let u = k; u <= max; u++) {
+    if (u >= N - last + k) {
+      logTail = 0; // k successes guaranteed
+    } else {
+      const logPosition = logChoose(u - 1, k - 1) + logChoose(N - u, last - k) - denominator;
+      logTail = logAdd(logTail, logPosition);
     }
-    const prunedEntries: Array<[number, number]> = [];
-    for (const [u, lp] of currentLogDist.entries()) {
-      if (lp >= peakLog - 42 && u >= k) {
-        prunedEntries.push([u, lp]);
-      }
-    }
-    if (prunedEntries.length === 0) return 0.0;
-
-    const isLast = j === sorted.length - 1;
-    if (isLast) {
-      // Final step: P(Y_m >= k) = sum_u P(Y_{m-1} = u) * P(Hypergeom(N, sj, u) >= k)
-      const tailLogTerms: number[] = [];
-      for (const [u, lpU] of prunedEntries) {
-        const minY = Math.max(k, u + sj - effN);
-        const maxY = Math.min(u, sj);
-        if (minY > maxY) continue;
-        // Compute log P(Hypergeom(N, sj, u) >= k) directly in log-space
-        const stepTerms: number[] = [];
-        const upperLimit = maxY - minY <= 600 ? maxY : Math.min(maxY, minY + 600);
-        for (let y = minY; y <= upperLimit; y++) {
-          const lpTrans = logHypergeomPmf(y, effN, sj, u);
-          if (Number.isFinite(lpTrans)) stepTerms.push(lpTrans);
-        }
-        if (stepTerms.length > 0) {
-          tailLogTerms.push(lpU + logSumExp(stepTerms));
-        }
-      }
-      if (tailLogTerms.length === 0) return 0.0;
-      const totalLogP = logSumExp(tailLogTerms);
-      if (!Number.isFinite(totalLogP)) return 0.0;
-      return Math.max(0, Math.min(1, Math.exp(Math.min(0, totalLogP))));
-    }
-
-    // Intermediate step: accumulate log P(Y_j = y)
-    const nextBuckets = new Map<number, number[]>();
-    for (const [u, lpU] of prunedEntries) {
-      const minY = Math.max(k, u + sj - effN);
-      const maxY = Math.min(u, sj);
-      if (minY > maxY) continue;
-
-      let lo = minY;
-      let hi = maxY;
-      if (maxY - minY > 400) {
-        const mean = (u * sj) / effN;
-        const std = Math.sqrt(Math.max(1, u * (sj / effN) * (1 - sj / effN)));
-        lo = Math.max(minY, Math.floor(mean - 9 * std));
-        hi = Math.min(maxY, Math.ceil(mean + 9 * std));
-        // Always include lower tail near k if needed
-        if (k < lo) {
-          for (let y = minY; y <= Math.min(lo - 1, minY + 120); y++) {
-            const lpT = logHypergeomPmf(y, effN, sj, u);
-            if (Number.isFinite(lpT)) {
-              const bucket = nextBuckets.get(y);
-              if (bucket) bucket.push(lpU + lpT);
-              else nextBuckets.set(y, [lpU + lpT]);
-            }
-          }
-        }
-      }
-
-      for (let y = lo; y <= hi; y++) {
-        const lpT = logHypergeomPmf(y, effN, sj, u);
-        if (Number.isFinite(lpT)) {
-          const bucket = nextBuckets.get(y);
-          if (bucket) bucket.push(lpU + lpT);
-          else nextBuckets.set(y, [lpU + lpT]);
-        }
-      }
-    }
-
-    const nextLogDist = new Map<number, number>();
-    for (const [y, terms] of nextBuckets.entries()) {
-      const lpY = logSumExp(terms);
-      if (Number.isFinite(lpY)) nextLogDist.set(y, lpY);
-    }
-    currentLogDist = nextLogDist;
+    result = logAdd(result, mass[u - k] + logTail);
   }
-
-  return 0.0;
+  return Math.exp(Math.min(0, result));
 }
 
 /**
@@ -335,7 +235,8 @@ export function computeFoldEnrichment(observed: number, expected: number): numbe
 }
 
 /** Format a p-value or BH-FDR q-value in fixed-decimal or scientific notation. */
-export function formatPValue(p: number): string {
+export function formatPValue(p: number | null): string {
+  if (p === null) return '—';
   if (!Number.isFinite(p)) return '1.000';
   if (p === 0) return '< 1e-300';
   if (p < 0.0001) return p.toExponential(2);
@@ -346,7 +247,8 @@ export function formatPValue(p: number): string {
  * Format Fold Enrichment values cleanly with thousands separators for large values
  * (e.g., 20020 -> "20,020×", 145.3 -> "145.3×", 2.45 -> "2.45×").
  */
-export function formatFoldEnrichment(fe: number): string {
+export function formatFoldEnrichment(fe: number | null): string {
+  if (fe === null) return '—';
   if (fe === Infinity) return '∞';
   if (!Number.isFinite(fe) || fe <= 0) return '0.00×';
   if (fe >= 1000) {
@@ -409,7 +311,7 @@ export function formatRegionExpression(
 
 /**
  * Validate background universe configuration against the observed union.
- * Never produces negative counts or NaN; surfaces an explicit warning when background < union.
+ * Size alone is insufficient for lists: all observed keys must be present.
  */
 export function validateBackground(
   config: BackgroundConfig,
@@ -417,71 +319,29 @@ export function validateBackground(
   hygiene: HygieneOptions
 ): BackgroundValidation {
   const unionCount = unionKeys.length;
-  if (config.mode === 'list' && config.customListText.trim().length > 0) {
-    const parsedBg = parseGeneList(config.customListText, hygiene);
-    const customKeys = new Set(parsedBg.keys);
-    const declaredN = parsedBg.uniqueCount;
-    let missingFromBg = 0;
-    for (const k of unionKeys) {
-      if (!customKeys.has(k)) missingFromBg++;
-    }
-
-    if (declaredN < unionCount) {
-      return {
-        effectiveN: Math.max(1, unionCount),
-        declaredN,
-        unionCount,
-        isValid: false,
-        warning: `Custom background list (${declaredN.toLocaleString()} unique genes) is smaller than the observed union (${unionCount.toLocaleString()} genes). Statistics are safely clamped to N = ${Math.max(1, unionCount).toLocaleString()} until a larger background is provided.`,
-        customListUniqueCount: declaredN,
-        customKeys,
-      };
-    }
-
-    if (missingFromBg > 0) {
-      return {
-        effectiveN: Math.max(declaredN, unionCount),
-        declaredN,
-        unionCount,
-        isValid: false,
-        warning: `${missingFromBg.toLocaleString()} gene(s) in your input sets are not present in the uploaded background list (${declaredN.toLocaleString()} unique genes). Effective universe N = ${Math.max(declaredN, unionCount).toLocaleString()}.`,
-        customListUniqueCount: declaredN,
-        customKeys,
-      };
-    }
-
-    return {
-      effectiveN: Math.max(1, declaredN),
-      declaredN,
-      unionCount,
-      isValid: true,
-      warning: null,
-      customListUniqueCount: declaredN,
-      customKeys,
-    };
-  }
-
-  const declaredN = Math.max(0, Math.floor(Number(config.universeSize) || 0));
-  if (declaredN < unionCount) {
-    return {
-      effectiveN: Math.max(1, unionCount),
-      declaredN,
-      unionCount,
-      isValid: false,
-      warning: `Background universe N (${declaredN.toLocaleString()}) is smaller than the observed union (${unionCount.toLocaleString()} unique genes). Clamping effective N to ${Math.max(1, unionCount).toLocaleString()} to prevent invalid probabilities.`,
-      customListUniqueCount: 0,
-      customKeys: null,
-    };
+  const customKeys = config.mode === 'list'
+    ? new Set(parseGeneList(config.customListText, hygiene).keys)
+    : null;
+  const declaredN = customKeys?.size ?? config.universeSize;
+  let warning: string | null = null;
+  if (!Number.isSafeInteger(declaredN) || declaredN < 1) {
+    warning = customKeys ? 'The background list is empty.' : 'Background size must be a positive integer.';
+  } else if (declaredN < unionCount) {
+    warning = `Background size (${declaredN.toLocaleString()}) is smaller than the observed union (${unionCount.toLocaleString()} genes).`;
+  } else if (customKeys) {
+    const missing = unionKeys.filter(key => !customKeys.has(key)).length;
+    if (missing) warning = `${missing.toLocaleString()} input gene(s) are not present in the background list.`;
   }
 
   return {
-    effectiveN: Math.max(1, declaredN),
+    // Retain a finite size for existing consumers. Only valid backgrounds permit inference.
+    effectiveN: warning ? Math.max(1, unionCount) : declaredN,
     declaredN,
     unionCount,
-    isValid: true,
-    warning: null,
-    customListUniqueCount: 0,
-    customKeys: null,
+    isValid: warning === null,
+    warning: warning && `${warning} Enrichment statistics are unavailable until the background is valid.`,
+    customListUniqueCount: customKeys?.size ?? 0,
+    customKeys,
   };
 }
 
@@ -583,12 +443,9 @@ export function computeOverlapAnalysis(
       const unionPair = sizeA + sizeB - sharedCount;
       const jaccard = computeJaccard(sharedCount, sizeA, sizeB);
       const overlapCoeff = computeOverlapCoefficient(sharedCount, sizeA, sizeB);
-      const expectedCount = N > 0 ? (sizeA * sizeB) / N : 0;
-      const foldEnrichment = computeFoldEnrichment(sharedCount, expectedCount);
-      const pValue =
-        sizeA === 0 || sizeB === 0
-          ? 1.0
-          : hypergeomUpperTail(sharedCount, N, sizeA, sizeB);
+      const expectedCount = background.isValid ? (sizeA * sizeB) / N : null;
+      const foldEnrichment = expectedCount === null ? null : computeFoldEnrichment(sharedCount, expectedCount);
+      const pValue = background.isValid ? hypergeomUpperTail(sharedCount, N, sizeA, sizeB) : null;
 
       pairwiseRaw.push({
         indexA: i,
@@ -610,77 +467,54 @@ export function computeOverlapAnalysis(
     }
   }
 
-  const pairwiseFdrs = benjaminiHochberg(pairwiseRaw.map((r) => r.pValue));
+  const pairwiseFdrs = background.isValid
+    ? benjaminiHochberg(pairwiseRaw.map(r => r.pValue ?? 1))
+    : [];
   const pairwise: PairwiseStat[] = pairwiseRaw.map((row, idx) => ({
     ...row,
-    fdr: pairwiseFdrs[idx],
+    fdr: pairwiseFdrs[idx] ?? null,
   }));
 
-  // Multi-set exact intersection statistics (combinations of degree >= 2 with non-empty counts,
-  // or all non-empty regions for exclusive & inclusive)
-  const multiIncRaw: Array<Omit<MultiSetStat, 'fdr'>> = [];
-  const multiExcRaw: Array<Omit<MultiSetStat, 'fdr'>> = [];
-
-  for (const reg of regions) {
-    if (reg.setIndices.length < 2) continue;
-
-    // Inclusive multi-set combination
-    if (reg.inclusiveCount > 0) {
-      const sizes = reg.setIndices.map((idx) => sets[idx].uniqueCount);
-      let expected = N;
-      for (const s of sizes) expected *= s / N;
-      const foldEnrichment = computeFoldEnrichment(reg.inclusiveCount, expected);
-      const pValue = multiSetUpperTail(reg.inclusiveCount, N, sizes);
-      const fmt = formatRegionExpression(reg.setIndices, sets, 'inclusive');
-      multiIncRaw.push({
-        mask: reg.mask,
-        setIndices: reg.setIndices,
-        degree: reg.setIndices.length,
-        expression: fmt.expression,
-        label: fmt.label,
-        observed: reg.inclusiveCount,
-        expected,
-        foldEnrichment,
-        pValue,
-      });
-    }
-
-    // Exclusive multi-set combination (sets in S intersected with complements of sets not in S)
-    if (reg.exclusiveCount > 0) {
-      const includedSizes = reg.setIndices.map((idx) => sets[idx].uniqueCount);
-      const excludedComplementSizes = sets
-        .map((s, idx) => (reg.setIndices.includes(idx) ? null : Math.max(0, N - s.uniqueCount)))
-        .filter((v): v is number => v !== null);
-      const allSizes = [...includedSizes, ...excludedComplementSizes];
-      let expected = N;
-      for (const s of allSizes) expected *= s / N;
-      const foldEnrichment = computeFoldEnrichment(reg.exclusiveCount, expected);
-      const pValue = multiSetUpperTail(reg.exclusiveCount, N, allSizes);
-      const fmt = formatRegionExpression(reg.setIndices, sets, 'exclusive');
-      multiExcRaw.push({
-        mask: reg.mask,
-        setIndices: reg.setIndices,
-        degree: reg.setIndices.length,
-        expression: fmt.expression,
-        label: fmt.label,
-        observed: reg.exclusiveCount,
-        expected,
-        foldEnrichment,
-        pValue,
-      });
-    }
+  // The same margins and threshold (in particular the core) can occur in
+  // both families. Reuse the exact tail, never the adjusted value.
+  const tails = new Map<string, number>();
+  function tailFor(observed: number, sizes: number[]): number {
+    if (!observed) return 1;
+    const key = [observed, ...sizes].join(',');
+    const cached = tails.get(key);
+    if (cached !== undefined) return cached;
+    const p = multiSetUpperTail(observed, N, sizes);
+    tails.set(key, p);
+    return p;
   }
 
-  const incFdrs = benjaminiHochberg(multiIncRaw.map((r) => r.pValue));
-  const excFdrs = benjaminiHochberg(multiExcRaw.map((r) => r.pValue));
+  // Separate BH families for inclusive and exclusive subsets. Zero counts
+  // contribute p = 1 to the family even though the tables omit empty rows.
+  function multiSetStats(mode: 'inclusive' | 'exclusive'): MultiSetStat[] {
+    if (!background.isValid) return [];
+    const rows: Array<Omit<MultiSetStat, 'fdr'>> = [];
+    for (const { mask, setIndices, inclusiveCount, exclusiveCount } of regions) {
+      if (setIndices.length < 2) continue;
+      const observed = mode === 'inclusive' ? inclusiveCount : exclusiveCount;
+      const sizes = mode === 'inclusive'
+        ? setIndices.map(i => sets[i].uniqueCount)
+        : sets.map((set, i) => (mask & (1 << i)) ? set.uniqueCount : N - set.uniqueCount);
+      const expected = sizes.reduce((value, size) => value * (size / N), N);
+      rows.push({
+        mask, setIndices, degree: setIndices.length,
+        ...formatRegionExpression(setIndices, sets, mode),
+        observed, expected,
+        foldEnrichment: computeFoldEnrichment(observed, expected),
+        pValue: tailFor(observed, sizes),
+      });
+    }
 
-  const multiSetInclusive: MultiSetStat[] = multiIncRaw
-    .map((r, i) => ({ ...r, fdr: incFdrs[i] }))
-    .sort((a, b) => a.pValue - b.pValue || b.observed - a.observed);
-
-  const multiSetExclusive: MultiSetStat[] = multiExcRaw
-    .map((r, i) => ({ ...r, fdr: excFdrs[i] }))
-    .sort((a, b) => a.pValue - b.pValue || b.observed - a.observed);
+    const adjusted = benjaminiHochberg(rows.map(row => row.pValue));
+    return rows
+      .map((row, i) => ({ ...row, fdr: adjusted[i] }))
+      .filter(row => row.observed > 0)
+      .sort((a, b) => a.pValue - b.pValue || b.observed - a.observed);
+  }
 
   return {
     sets,
@@ -690,8 +524,8 @@ export function computeOverlapAnalysis(
     regionsByMask,
     regions,
     pairwise,
-    multiSetExclusive,
-    multiSetInclusive,
+    multiSetExclusive: multiSetStats('exclusive'),
+    multiSetInclusive: multiSetStats('inclusive'),
     background,
   };
 }

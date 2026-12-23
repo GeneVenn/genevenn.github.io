@@ -16,9 +16,11 @@ import {
   computeOverlapAnalysis,
   computeOverlapCoefficient,
   hypergeomUpperTail,
+  formatPValue,
 } from '../utils/stats';
 import { buildCompositeMultiPanelSvg, buildStandaloneSummarySvg } from '../utils/export';
 import { OverlapModal } from '../components/OverlapModal';
+import { StatisticsSection } from '../components/StatisticsSection';
 import { Sidebar } from '../components/Sidebar';
 import { InputsSection } from '../components/InputsSection';
 import { TutorialOverlay } from '../components/TutorialOverlay';
@@ -185,6 +187,42 @@ describe('GeneVenn 2.0 UX, Multi-Panel & Documentation Upgrade Suite', () => {
     expect(hypergeomUpperTail(2, 20, 5, 4)).toBeCloseTo(1205 / 4845, 10);
   });
 
+  it('keeps descriptive counts but hides significance in the dashboard and popup for invalid backgrounds', () => {
+    const sets = ['A', 'B'].map(letter => parseGeneSetInput({
+      id: letter, letter, name: letter, color: '#0072B2', rawText: 'TP53\nMYC', uploadedText: '',
+    }, HYGIENE));
+    const analysis = computeOverlapAnalysis(sets, { ...BG, universeSize: 1 }, HYGIENE);
+    const container = mountElement(
+      <>
+        <StatisticsSection
+          analysis={analysis}
+          multiSetMode="inclusive"
+          onChangeMultiSetMode={() => {}}
+          onInspectOverlap={() => {}}
+          onExportPairwiseCsv={() => {}}
+          onExportMultiSetCsv={() => {}}
+        />
+        <OverlapModal
+          modalState={{ mask: 3, initialMode: 'inclusive' }}
+          analysis={analysis}
+          database="ncbi-gene"
+          species="human"
+          onClose={() => {}}
+          onOpenInExplorer={() => {}}
+          onDownloadTxt={() => {}}
+          onAnnounce={() => {}}
+        />
+      </>
+    );
+    expect(container.querySelector('[role="alert"]')?.textContent).toMatch(/unavailable/i);
+    const cells = Array.from(container.querySelectorAll('table:first-of-type tbody tr:first-child td'));
+    expect(cells[0].textContent).toBe('2');
+    expect(cells.slice(3, 7).map(cell => cell.textContent)).toEqual(['—', '—', '—', '—']);
+    const popup = container.querySelector('[role="dialog"]');
+    expect(popup?.textContent).toContain('TP53');
+    expect(popup?.textContent).not.toContain('BH FDR');
+  });
+
   it('handles OverlapModal opening, Exclusive/Inclusive toggle, search, Copy actions, focus trap, and Escape close', async () => {
     const sets = [
       parseGeneSetInput({ id: '1', letter: 'A', name: 'Breast', color: '#0072B2', rawText: 'TP53\nMYC\nBRCA1', uploadedText: '' }, HYGIENE),
@@ -204,7 +242,7 @@ describe('GeneVenn 2.0 UX, Multi-Panel & Documentation Upgrade Suite', () => {
     // Mask 3 = A & B: exclusive = [MYC], inclusive = [MYC, TP53]
     const container = mountElement(
       <OverlapModal
-        modalState={{ mask: 3, initialMode: 'exclusive' }}
+        modalState={{ mask: 3, initialMode: 'exclusive', family: 'multi' }}
         analysis={analysis}
         database="ncbi-gene"
         species="human"
@@ -235,6 +273,9 @@ describe('GeneVenn 2.0 UX, Multi-Panel & Documentation Upgrade Suite', () => {
     });
     links = Array.from(container.querySelectorAll('a'));
     expect(links.map((a) => a.textContent)).toEqual(['MYC', 'TP53']);
+    const inclusive = analysis.multiSetInclusive.find(row => row.mask === 3)!;
+    expect(formatPValue(inclusive.fdr)).not.toBe(formatPValue(analysis.pairwise[0].fdr));
+    expect(dialog?.textContent).toContain(formatPValue(inclusive.fdr));
 
     // Test Copy (Comma) action
     const copyCommaBtn = Array.from(container.querySelectorAll('button')).find(

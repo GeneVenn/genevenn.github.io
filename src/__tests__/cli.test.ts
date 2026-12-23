@@ -141,6 +141,12 @@ describe('GeneVenn 2.0 Local CLI (cli/dist/index.js)', () => {
     const badBg = runCli(['compare', fileA, fileB, '--bg', '3']);
     expect(badBg.status).not.toBe(0);
     expect(badBg.stderr).toMatch(/background size must be >= union size/i);
+
+    const wrongBg = path.join(tmpDir, 'background.txt');
+    fs.writeFileSync(wrongBg, Array.from({ length: 20 }, (_, i) => `OTHER_${i}`).join('\n'));
+    const missingGenes = runCli(['compare', fileA, fileB, '--bg', wrongBg, '--format', 'json']);
+    expect(missingGenes.status).not.toBe(0);
+    expect(missingGenes.stderr).toMatch(/not present in the background list/i);
   }, 20000);
 
   it('handles .txt, .csv, .tsv, .xlsx inputs, Ensembl version stripping, and special gene symbols', () => {

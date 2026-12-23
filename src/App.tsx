@@ -421,12 +421,16 @@ export default function App() {
   );
 
   const handleShareLink = useCallback(async () => {
+    if (!analysis.background.isValid) {
+      setNotice({ kind: 'warning', message: analysis.background.warning ?? 'Invalid background.' });
+      return;
+    }
     const res = encodeStateToHash({
       vizMode,
       sets: inputs,
       hygiene,
       style,
-      background,
+      background: { ...background, universeSize: analysis.background.effectiveN },
       database,
       species,
     });
@@ -461,7 +465,7 @@ export default function App() {
       message: res.warning ? `${baseMsg} ${res.warning}` : baseMsg,
     });
     announce(baseMsg);
-  }, [vizMode, inputs, hygiene, style, background, database, species, announce]);
+  }, [vizMode, inputs, hygiene, style, background, analysis.background, database, species, announce]);
 
   const collectRenderedCompositePanels = useCallback((): CompositePanelInput[] => {
     const nodes = document.querySelectorAll<HTMLElement>('#diagram [data-composite-panel]');
@@ -585,6 +589,10 @@ export default function App() {
   }, [analysis, announce]);
 
   const handleExportMultiSetCsv = useCallback(() => {
+    if (!analysis.background.isValid) {
+      setNotice({ kind: 'warning', message: analysis.background.warning ?? 'Invalid background.' });
+      return;
+    }
     const rows =
       multiSetMode === 'exclusive'
         ? analysis.multiSetExclusive
@@ -607,10 +615,10 @@ export default function App() {
   );
 
   const handleInspectOverlap = useCallback(
-    (mask: number, mode: RegionMode) => {
+    (mask: number, mode: RegionMode, family: 'pairwise' | 'multi' = 'pairwise') => {
       setExplorerSelection({ kind: 'mask', mask });
       setRegionMode(mode);
-      setOverlapModal({ mask, initialMode: mode });
+      setOverlapModal({ mask, initialMode: mode, family });
       const reg = analysis.regionsByMask.get(mask);
       if (reg) {
         const count = mode === 'exclusive' ? reg.exclusiveCount : reg.inclusiveCount;

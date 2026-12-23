@@ -413,8 +413,8 @@ export const STATISTICAL_FORMULAS = {
   hypergeometricUpperTail:
     'P(X >= k) = sum_{x=k..min(|A|,|B|)} C(|A|, x) * C(N - |A|, |B| - x) / C(N, |B|) [computed in log-space via Lanczos logGamma + logSumExp]',
   multiSetExact:
-    'SuperExactTest-style exact log-space recursive DP over successive hypergeometric draws (Wang et al., 2015)',
-  bhFdr: 'q_(i) = min_{j >= i}(min(1, p_(j) * m / j))',
+    'P(intersection size >= k) over the full feasible tail via log-space hypergeometric recursion (Wang et al., 2015). Exclusive tests use N - |S_j| for each excluded set in both E and P.',
+  bhFdr: 'q_(i) = min_{j >= i}(min(1, p_(j) * m / j)). Separate families of m tests for all pairs, all inclusive subsets of size >= 2 and all exclusive subsets of size >= 2. Zero overlaps count as p = 1.',
 };
 
 export const PRIVACY_NOTICE =

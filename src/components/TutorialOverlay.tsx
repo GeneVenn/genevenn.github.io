@@ -374,13 +374,20 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
               <div className="p-3 gv-surface-alt border gv-border rounded-md">
                 <dt className="font-semibold gv-text">Multi-Set Exact Intersection Test (SuperExactTest-style)</dt>
                 <dd className="mt-1">
-                  Extends hypergeometric testing to 3–6+ sets using exact recursive log-space dynamic programming over successive intersection sizes (following Wang et al., 2015). For exclusive regions, excluded sets enter via their independent complements of size <code className="font-mono">N − |Sⱼ|</code>.
+                  For 3–8 independent sets of fixed sizes, GeneVenn computes{' '}
+                  <code className="font-mono">P(|S₁ ∩ … ∩ Sₘ| ≥ k)</code> by combining successive
+                  hypergeometric draws in log-space (Wang et al., 2015). The sum includes every
+                  feasible intersection size that can reach k. For exclusive regions, both the
+                  expected count and the upper tail include each excluded set’s complement of size <code className="font-mono">N − |Sⱼ|</code>.
                 </dd>
               </div>
               <div className="p-3 gv-surface-alt border gv-border rounded-md">
                 <dt className="font-semibold gv-text">Benjamini–Hochberg FDR (q-value)</dt>
                 <dd className="mt-1">
-                  Adjusts raw p-values across all tested pairs or multi-set combinations to control the False Discovery Rate:{' '}
+                  GeneVenn adjusts three families separately. These are all pairs, all inclusive
+                  subsets of at least two sets, and all exclusive subsets of at least two sets.
+                  Each family includes zero overlaps with p = 1, even when hidden. For m tests
+                  ordered by increasing p-value,{' '}
                   <code className="font-mono gv-text">q<sub>(i)</sub> = min<sub>j ≥ i</sub>(min(1, p<sub>(j)</sub> · m / j))</code>.
                 </dd>
               </div>
@@ -429,7 +436,9 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
                 <code className="font-mono">.txt/.csv</code> in the sidebar whenever possible). Using
                 the entire genome (~20,000–60,000 transcripts) when only 11,000 genes were detectable
                 artificially inflates <code className="font-mono">N</code>, making random overlaps look
-                far more statistically significant than they really are.
+                far more statistically significant than they really are. A numeric background must
+                be a positive integer at least as large as the observed union. A custom list must
+                contain every observed identifier. Otherwise, GeneVenn withholds enrichment results.
               </li>
               <li>
                 <strong>Unequal Set Sizes:</strong> Comparing a 20-gene signature against a 4,000-gene

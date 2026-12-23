@@ -253,6 +253,16 @@ describe('GeneVenn 2.0 Local stdio MCP Server (mcp/dist/server.js)', () => {
         /must be >= observed union size/i
       );
 
+      const missingBg = await client.callTool({
+        name: 'genevenn_compare_sets',
+        arguments: {
+          sets: [{ name: 'A', genes: ['A', 'B'] }, { name: 'B', genes: ['B', 'C'] }],
+          backgroundGenes: ['A', 'B', 'D', 'E'],
+        },
+      });
+      expect(missingBg.isError).toBe(true);
+      expect(JSON.stringify(missingBg.content)).toMatch(/not present in the background list/i);
+
       // 10. Error handling: unknown region target
       const badRegionErr = await client.callTool({
         name: 'genevenn_get_region_genes',

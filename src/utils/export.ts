@@ -249,8 +249,8 @@ export function exportBinaryMatrixXlsx(
     Shared: p.sharedCount,
     Jaccard: Number(p.jaccard.toFixed(6)),
     Overlap_Coeff: Number(p.overlapCoeff.toFixed(6)),
-    Expected: Number(p.expectedCount.toFixed(4)),
-    Fold_Enrichment: Number(p.foldEnrichment.toFixed(4)),
+    Expected: p.expectedCount === null ? null : Number(p.expectedCount.toFixed(4)),
+    Fold_Enrichment: p.foldEnrichment === null ? null : Number(p.foldEnrichment.toFixed(4)),
     Hypergeom_PValue: p.pValue,
     BH_FDR: p.fdr,
   }));
@@ -292,11 +292,11 @@ export function buildPairwiseStatsCsv(pairwise: PairwiseStat[], universeN: numbe
         r.unionCount,
         r.jaccard.toFixed(6),
         r.overlapCoeff.toFixed(6),
-        r.expectedCount.toFixed(4),
-        r.foldEnrichment.toFixed(4),
-        r.pValue.toExponential(6),
-        r.fdr.toExponential(6),
-        universeN,
+        r.expectedCount?.toFixed(4) ?? '',
+        r.foldEnrichment?.toFixed(4) ?? '',
+        r.pValue?.toExponential(6) ?? '',
+        r.fdr?.toExponential(6) ?? '',
+        r.pValue === null ? '' : universeN,
       ]
         .map(csvCell)
         .join(',')
@@ -333,11 +333,11 @@ export function buildPairwiseStatsTsv(pairwise: PairwiseStat[], universeN: numbe
         r.unionCount,
         r.jaccard.toFixed(6),
         r.overlapCoeff.toFixed(6),
-        r.expectedCount.toFixed(4),
-        r.foldEnrichment.toFixed(4),
-        r.pValue.toExponential(6),
-        r.fdr.toExponential(6),
-        universeN,
+        r.expectedCount?.toFixed(4) ?? '',
+        r.foldEnrichment?.toFixed(4) ?? '',
+        r.pValue?.toExponential(6) ?? '',
+        r.fdr?.toExponential(6) ?? '',
+        r.pValue === null ? '' : universeN,
       ]
         .map(tsvCell)
         .join('\t')

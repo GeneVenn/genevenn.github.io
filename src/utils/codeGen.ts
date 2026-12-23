@@ -34,7 +34,7 @@ export function generateRCode(
 ): string {
   const lines: string[] = [
     '# Reproducible GeneVenn 2.0 Overlap Analysis Script (R)',
-    `# Sets: ${analysis.sets.length} | Union: ${analysis.unionKeys.length} genes | Background N = ${analysis.background.effectiveN}`,
+    `# Sets: ${analysis.sets.length} | Union: ${analysis.unionKeys.length} genes | Background N = ${analysis.background.isValid ? analysis.background.effectiveN : 'invalid'}`,
     '',
   ];
 
@@ -84,6 +84,10 @@ export function generateRCode(
   }
 
   lines.push('');
+  if (!analysis.background.isValid) {
+    lines.push('# Enrichment omitted because the background is invalid.');
+    return lines.join('\n');
+  }
   lines.push('# Exact multi-set intersection significance (SuperExactTest)');
   lines.push(`res <- supertest(gene_sets, n = ${analysis.background.effectiveN})`);
   lines.push('summary(res)');
@@ -101,7 +105,7 @@ export function generatePythonCode(
 ): string {
   const lines: string[] = [
     '# Reproducible GeneVenn 2.0 Overlap Analysis Script (Python)',
-    `# Sets: ${analysis.sets.length} | Union: ${analysis.unionKeys.length} genes | Background N = ${analysis.background.effectiveN}`,
+    `# Sets: ${analysis.sets.length} | Union: ${analysis.unionKeys.length} genes | Background N = ${analysis.background.isValid ? analysis.background.effectiveN : 'invalid'}`,
     '',
   ];
 
@@ -158,6 +162,10 @@ export function generatePythonCode(
   }
 
   lines.push('');
+  if (!analysis.background.isValid) {
+    lines.push('# Enrichment omitted because the background is invalid.');
+    return lines.join('\n');
+  }
   lines.push(`# Pairwise exact hypergeometric upper-tail p-values (N = ${analysis.background.effectiveN})`);
   lines.push(`N = ${analysis.background.effectiveN}`);
   lines.push('names = list(gene_sets.keys())');

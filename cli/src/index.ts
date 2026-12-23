@@ -280,11 +280,14 @@ function loadAnalysisFromArgs(
 
   const analysis = computeOverlapAnalysis(parsedSets, bgConfig, hygiene);
 
-  // Strict CLI validation: reject N < |union| with non-zero exit code
   if (!analysis.background.isValid && analysis.background.declaredN < analysis.background.unionCount) {
     throw new Error(
       `Invalid background universe N=${analysis.background.declaredN}: background size must be >= union size (${analysis.background.unionCount}).`
     );
+  }
+
+  if (!analysis.background.isValid) {
+    throw new Error(analysis.background.warning ?? 'Invalid background.');
   }
 
   return { analysis, hygiene, palette };
@@ -298,7 +301,7 @@ function buildCompareJsonObject(
   const bestPair =
     analysis.pairwise.length > 0
       ? [...analysis.pairwise].sort(
-          (a, b) => b.jaccard - a.jaccard || a.pValue - b.pValue
+          (a, b) => b.jaccard - a.jaccard || (a.pValue ?? 1) - (b.pValue ?? 1)
         )[0]
       : null;
 

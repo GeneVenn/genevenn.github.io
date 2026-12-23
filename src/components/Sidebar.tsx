@@ -422,12 +422,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="number"
             min={1}
             max={5000000}
-            value={background.universeSize}
-            disabled={background.mode === 'list' && background.customListText.trim().length > 0}
+            value={background.mode === 'list' ? backgroundValidation.customListUniqueCount : background.universeSize || ''}
+            disabled={background.mode === 'list'}
             onChange={(e) =>
               onUpdateBackground({
                 mode: 'size',
-                universeSize: Math.max(1, Number(e.target.value) || 1),
+                universeSize: Number(e.target.value),
               })
             }
             className="w-full px-2.5 py-1.5 text-sm font-mono tabular-nums gv-input border rounded disabled:opacity-55"
@@ -451,7 +451,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <Upload className="w-3 h-3" aria-hidden="true" />
                 {background.customFileName ? 'Replace Background' : 'Upload Background (.txt/.csv)'}
               </button>
-              {background.mode === 'list' && background.customListText.trim().length > 0 && (
+              {background.mode === 'list' && (
                 <button
                   type="button"
                   onClick={() =>
@@ -469,7 +469,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               )}
             </div>
 
-            {background.mode === 'list' && background.customListText.trim().length > 0 && (
+            {background.mode === 'list' && (
               <p className="mt-1 text-body gv-text-muted truncate">
                 Using <span className="font-medium gv-text">{background.customFileName || 'custom list'}</span> (
                 {backgroundValidation.customListUniqueCount.toLocaleString()} unique)

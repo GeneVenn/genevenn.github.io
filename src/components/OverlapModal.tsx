@@ -31,6 +31,7 @@ import { formatFoldEnrichment, formatPValue, formatRegionExpression } from '../u
 export interface OverlapModalState {
   mask: number;
   initialMode: RegionMode;
+  family?: 'pairwise' | 'multi';
 }
 
 interface OverlapModalProps {
@@ -130,7 +131,7 @@ export const OverlapModal: React.FC<OverlapModalProps> = ({
     return region.setIndices.length < analysis.sets.length;
   }, [region, analysis.sets.length]);
 
-  const effectiveMode: RegionMode = canToggleMode ? mode : 'exclusive';
+  const effectiveMode: RegionMode = canToggleMode ? mode : modalState?.initialMode ?? 'exclusive';
 
   const regionDetails = useMemo(() => {
     if (!region) return null;
@@ -146,19 +147,18 @@ export const OverlapModal: React.FC<OverlapModalProps> = ({
     );
     const slug = `${region.setIndices.map((i) => analysis.sets[i].letter).join('_')}_${effectiveMode}`;
 
-    let statBadge: { expected: number; fe: number; fdr: number; pValue: number } | null = null;
-    if (region.setIndices.length >= 2) {
-      if (effectiveMode === 'inclusive' && region.setIndices.length === 2) {
+    let statBadge: { expected: number; fe: number; fdr: number } | null = null;
+    if (analysis.background.isValid && region.setIndices.length >= 2) {
+      if (modalState?.family !== 'multi' && effectiveMode === 'inclusive' && region.setIndices.length === 2) {
         const [a, b] = region.setIndices;
         const pair = analysis.pairwise.find(
           (p) => (p.indexA === a && p.indexB === b) || (p.indexA === b && p.indexB === a)
         );
-        if (pair) {
+        if (pair && pair.expectedCount !== null && pair.foldEnrichment !== null && pair.fdr !== null) {
           statBadge = {
             expected: pair.expectedCount,
             fe: pair.foldEnrichment,
             fdr: pair.fdr,
-            pValue: pair.pValue,
           };
         }
       }
@@ -173,14 +173,13 @@ export const OverlapModal: React.FC<OverlapModalProps> = ({
             expected: multi.expected,
             fe: multi.foldEnrichment,
             fdr: multi.fdr,
-            pValue: multi.pValue,
           };
         }
       }
     }
 
     return { genes, pct, expression, label, slug, statBadge };
-  }, [region, effectiveMode, analysis]);
+  }, [region, effectiveMode, analysis, modalState?.family]);
 
   const filteredGenes = useMemo(() => {
     if (!regionDetails) return [];

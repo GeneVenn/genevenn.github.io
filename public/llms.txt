@@ -133,8 +133,9 @@ All factorials, binomial coefficients, and tail sums run in log-space (`Lanczos 
 - **Fold Enrichment:** `FE = Observed / Expected`
 - **Pairwise Exact Hypergeometric / One-Sided Fisher Upper-Tail p-value:**
   `P(X >= k) = sum_{x=k..min(|A|,|B|)} C(|A|, x) * C(N - |A|, |B| - x) / C(N, |B|)`
-- **Multi-Set Exact Intersection Test (3–8 sets):** SuperExactTest-style exact recursive log-space dynamic programming over successive intersection sizes (Wang et al., 2015); exclusive regions include complement set sizes `N - |S_j|`.
-- **Benjamini–Hochberg FDR:** `q_(i) = min_{j >= i}(min(1, p_(j) * m / j))`
+- **Multi-Set Exact Intersection Test (3–8 sets):** `P(intersection size >= k)` sums the full feasible tail via log-space hypergeometric recursion (Wang et al., 2015). Exclusive regions use complement sizes `N - |S_j|` for each excluded set in both the expectation and the tail.
+- **Benjamini–Hochberg FDR:** `q_(i) = min_{j >= i}(min(1, p_(j) * m / j))` for m tests per family. All pairs, all inclusive subsets of at least two sets and all exclusive subsets of at least two sets are adjusted separately. Zero overlaps count as p = 1 even if hidden.
+- Enrichment requires a positive integer background size at least as large as the union or a nonempty background list containing every observed identifier.
 
 ---
 

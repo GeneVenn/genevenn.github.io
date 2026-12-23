@@ -6,7 +6,9 @@ import {
   parseGeneSetInput,
 } from '../utils/parser';
 import { computeOverlapAnalysis } from '../utils/stats';
-import { decodeStateFromHash, encodeStateToHash } from '../utils/shareLink';
+import { generatePythonCode, generateRCode } from '../utils/codeGen';
+import { buildPairwiseStatsCsv } from '../utils/export';
+import { decodeStateFromHash, encodeStateToHash, validateShareablePayload } from '../utils/shareLink';
 import type { BackgroundConfig, GeneSetInput, HygieneOptions } from '../types';
 
 const HYGIENE: HygieneOptions = {
@@ -81,7 +83,7 @@ describe('Parsing, Input Hygiene & Edge-Case Suite', () => {
     expect(parsed.keys).toEqual(['EGFR', 'KRAS', 'MYC', 'PTEN', 'TP53']);
   });
 
-  it('warns cleanly when background gene list is smaller than observed union without negative counts or NaN', () => {
+  it('preserves descriptive results but withholds all inference for invalid backgrounds', () => {
     const sets = [
       parseGeneSetInput({ id: 'a', letter: 'A', name: 'A', color: '#0072B2', rawText: 'G1\nG2\nG3\nG4', uploadedText: '' }, HYGIENE),
       parseGeneSetInput({ id: 'b', letter: 'B', name: 'B', color: '#E69F00', rawText: 'G3\nG4\nG5\nG6', uploadedText: '' }, HYGIENE),
@@ -96,9 +98,30 @@ describe('Parsing, Input Hygiene & Edge-Case Suite', () => {
     expect(analysis.background.isValid).toBe(false);
     expect(analysis.background.warning).toMatch(/smaller than the observed union/i);
     expect(analysis.background.effectiveN).toBe(6);
-    expect(Number.isFinite(analysis.pairwise[0].pValue)).toBe(true);
-    expect(analysis.pairwise[0].pValue).toBeGreaterThanOrEqual(0);
-    expect(analysis.pairwise[0].pValue).toBeLessThanOrEqual(1);
+    expect(validateShareablePayload({
+      v: 2, sets: [{ text: 'G1' }, { text: 'G2' }], background: { mode: 'size', universeSize: 99.5 },
+    }).valid).toBe(false);
+    const invalid: BackgroundConfig[] = [
+      tinyBg,
+      { ...tinyBg, customListText: '' },
+      { ...tinyBg, customListText: 'G1\nG2\nG3\nG4\nG5\nOTHER' },
+      ...[0, -1, 5, 9.5, NaN, Infinity, 2 ** 53].map(universeSize =>
+        ({ mode: 'size' as const, universeSize, customListText: '' })),
+    ];
+    for (const bg of invalid) {
+      const result = computeOverlapAnalysis(sets, bg, HYGIENE);
+      expect(result.background.isValid).toBe(false);
+      expect(result.background.warning).toMatch(/unavailable/i);
+      expect(result.pairwise[0]).toMatchObject({
+        sharedCount: 2, jaccard: 2 / 6, expectedCount: null,
+        foldEnrichment: null, pValue: null, fdr: null,
+      });
+      expect(result.multiSetInclusive).toEqual([]);
+      expect(result.multiSetExclusive).toEqual([]);
+      expect(buildPairwiseStatsCsv(result.pairwise, result.background.effectiveN)).toMatch(/,,,,,$/);
+      expect(generateRCode(result, 'venn', '')).not.toContain('supertest(');
+      expect(generatePythonCode(result, 'venn', '')).not.toContain('hypergeom.sf(');
+    }
   });
 
   it('handles malformed/empty CSV tables, DEG Up/Down filtering, and corrupted #hash URLs gracefully', () => {

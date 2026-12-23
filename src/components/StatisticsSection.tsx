@@ -16,7 +16,7 @@ interface StatisticsSectionProps {
   onChangeMultiSetMode: (mode: RegionMode) => void;
   onExportPairwiseCsv: () => void;
   onExportMultiSetCsv: () => void;
-  onInspectOverlap: (mask: number, mode: RegionMode) => void;
+  onInspectOverlap: (mask: number, mode: RegionMode, family?: 'pairwise' | 'multi') => void;
 }
 
 export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
@@ -66,13 +66,15 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
           <h2 id="statistics-heading" className="text-section font-semibold gv-text tracking-tight">
             Deep Set Overlap Statistics
           </h2>
-          <p className="text-body gv-text-muted mt-0.5">
-            Exact log-space Hypergeometric / Fisher&apos;s Exact pairwise tests and SuperExactTest-style multi-set probabilities against background universe{' '}
-            <span className="font-mono font-semibold gv-text">
-              N = {analysis.background.effectiveN.toLocaleString()}
-            </span>
-            .
-          </p>
+          {analysis.background.isValid && (
+            <p className="text-body gv-text-muted mt-0.5">
+              Exact log-space Hypergeometric / Fisher&apos;s Exact pairwise tests and SuperExactTest-style multi-set probabilities against background universe{' '}
+              <span className="font-mono font-semibold gv-text">
+                N = {analysis.background.effectiveN.toLocaleString()}
+              </span>
+              .
+            </p>
+          )}
         </div>
       </div>
 
@@ -133,14 +135,14 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
         </div>
 
         <div className="p-3.5 gv-surface-alt border rounded-md col-span-2 sm:col-span-1">
-          <div className="text-xs font-medium gv-text-muted">Most Significant Overlap</div>
+          <div className="text-xs font-medium gv-text-muted">Lowest Multi-Set p-value</div>
           <div className="mt-0.5 text-base font-mono tabular-nums font-bold gv-text leading-tight">
             {kpis.mostSigMulti ? `p = ${formatPValue(kpis.mostSigMulti.pValue)}` : '—'}
           </div>
           <div className="mt-1 text-xs gv-text-muted truncate font-mono tabular-nums">
             {kpis.mostSigMulti
               ? `${kpis.mostSigMulti.expression} (${formatFoldEnrichment(kpis.mostSigMulti.foldEnrichment)} FE)`
-              : 'No multi-set overlap'}
+              : analysis.background.isValid ? 'No multi-set overlap' : 'Invalid background'}
           </div>
         </div>
       </div>
@@ -186,7 +188,7 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
               ) : (
                 analysis.pairwise.map((row) => {
                   const pairMask = (1 << row.indexA) | (1 << row.indexB);
-                  const sig = row.fdr < 0.05 && row.sharedCount > 0;
+                  const sig = row.fdr !== null && row.fdr < 0.05 && row.sharedCount > 0;
                   return (
                     <tr
                       key={`${row.indexA}-${row.indexB}`}
@@ -219,7 +221,7 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
                         {row.overlapCoeff.toFixed(4)}
                       </td>
                       <td className="py-1.5 px-2.5 text-right font-mono tabular-nums gv-text-muted">
-                        {row.expectedCount.toFixed(2)}
+                        {row.expectedCount?.toFixed(2) ?? '—'}
                       </td>
                       <td className="py-1.5 px-2.5 text-right font-mono tabular-nums gv-text-secondary">
                         {formatFoldEnrichment(row.foldEnrichment)}
@@ -283,6 +285,7 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
           <button
             type="button"
             onClick={onExportMultiSetCsv}
+            disabled={!analysis.background.isValid}
             className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium gv-btn-secondary border rounded transition-colors gv-ring no-print"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -310,7 +313,9 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
               {multiRows.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-5 text-center gv-text-muted">
-                    No non-empty multi-set intersections (degree ≥ 2) found for this mode.
+                    {analysis.background.isValid
+                      ? 'No non-empty multi-set intersections (degree ≥ 2) found for this mode.'
+                      : 'A valid background is required for enrichment statistics.'}
                   </td>
                 </tr>
               ) : (
@@ -321,7 +326,7 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
                       <th scope="row" className="py-1.5 px-2.5 font-medium gv-text">
                         <button
                           type="button"
-                          onClick={() => onInspectOverlap(row.mask, multiSetMode)}
+                          onClick={() => onInspectOverlap(row.mask, multiSetMode, 'multi')}
                           className="text-left hover:underline gv-accent-text gv-ring rounded"
                         >
                           <span className="font-mono font-semibold">{row.expression}</span>
@@ -334,7 +339,7 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
                       <td className="py-1.5 px-2.5 text-right font-mono tabular-nums font-semibold gv-text">
                         <button
                           type="button"
-                          onClick={() => onInspectOverlap(row.mask, multiSetMode)}
+                          onClick={() => onInspectOverlap(row.mask, multiSetMode, 'multi')}
                           aria-label={`Inspect ${row.observed} genes in ${row.expression}`}
                           className="inline-flex items-center justify-end px-1.5 py-0.5 rounded gv-accent-text hover:underline gv-ring"
                         >
@@ -409,9 +414,10 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
               <code className="font-mono">N</code>, expected inclusive overlap is{' '}
               <code className="font-mono gv-text">E = N · ∏(sᵢ / N)</code>. Exact{' '}
               <code className="font-mono gv-text">P(|S₁ ∩ … ∩ Sₘ| ≥ k)</code> is evaluated via
-              recursive hypergeometric dynamic programming in log-space (for exclusive regions,
-              excluded sets enter via their independent complements of size{' '}
-              <code className="font-mono">N − sⱼ</code>).
+              log-space hypergeometric recursion over all feasible intersection sizes that can
+              reach k. For exclusive regions, both E and the upper tail include each excluded
+              set’s complement of size <code className="font-mono">N − sⱼ</code>.
+              A valid background must contain the entire observed union.
             </p>
             <p>
               <strong>Numerical Stability &amp; Multiple Testing:</strong> All factorials and binomial
@@ -419,8 +425,11 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
               <code className="font-mono">logGamma</code> / cached{' '}
               <code className="font-mono">logFactorial</code> and{' '}
               <code className="font-mono">logSumExp</code>, preventing overflow even at{' '}
-              <code className="font-mono">N ≥ 50,000</code>. Adjusted q-values apply the
-              Benjamini–Hochberg step-up FDR procedure clamped to <code className="font-mono">[0, 1]</code>.
+              <code className="font-mono">N ≥ 50,000</code>. Benjamini–Hochberg adjustment uses{' '}
+              <code className="font-mono">q<sub>(i)</sub> = min<sub>j ≥ i</sub>(min(1, p<sub>(j)</sub> · m / j))</code> for m tests
+              in each family. All pairs, all inclusive subsets of at least two sets, and all
+              exclusive subsets of at least two sets are adjusted separately. Zero overlaps
+              count as p = 1 even when omitted from the table.
             </p>
           </div>
         )}

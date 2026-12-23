@@ -79,7 +79,7 @@ export const CodeDrawerModal: React.FC<CodeDrawerModalProps> = ({
               Reproducible Analysis Code
             </h2>
             <p className="text-body gv-text-muted mt-0.5">
-              Generated locally from your active sets ({analysis.sets.length} sets, N = {analysis.background.effectiveN.toLocaleString()}).
+              Generated locally from your active sets ({analysis.sets.length} sets, {analysis.background.isValid ? `N = ${analysis.background.effectiveN.toLocaleString()}` : 'invalid background'}).
             </p>
           </div>
           <button

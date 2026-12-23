@@ -259,7 +259,10 @@ export function validateShareablePayload(raw: unknown): {
   };
 
   const rawBg = isRecord(raw.background) ? raw.background : {};
-  const universeSize = Math.round(clampNumber(rawBg.universeSize, 1, 10_000_000, 20000));
+  const universeSize = rawBg.universeSize === undefined ? 20000 : rawBg.universeSize;
+  if (typeof universeSize !== 'number' || !Number.isSafeInteger(universeSize) || universeSize < 1) {
+    return { valid: false, error: 'Background size must be a positive integer.' };
+  }
 
   const database: DatabaseTarget =
     typeof raw.database === 'string' && VALID_DATABASES.has(raw.database as DatabaseTarget)
@@ -400,7 +403,7 @@ export function buildShareLinkFromSets(options: {
       },
       background: {
         mode: 'size',
-        universeSize: Math.max(1, Math.round(options.universeSize ?? 20000)),
+        universeSize: options.universeSize ?? 20000,
         customListText: '',
       },
       database: options.database ?? 'ncbi-gene',
