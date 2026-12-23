@@ -352,10 +352,10 @@ export const DiagramSection: React.FC<DiagramSectionProps> = ({
     >
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b gv-border">
         <div>
-          <h2 id="diagram-heading" className="text-base sm:text-lg font-semibold gv-text tracking-tight">
+          <h2 id="diagram-heading" className="text-section font-semibold gv-text tracking-tight">
             Interactive Visualization Canvas
           </h2>
-          <p className="text-xs gv-text-muted mt-0.5">
+          <p className="text-body gv-text-muted mt-0.5">
             Click any overlap count, bar, or cell to open its instant gene list popup. Drag labels on Venn or Euler figures to fine-tune placement.
           </p>
         </div>
@@ -406,7 +406,7 @@ export const DiagramSection: React.FC<DiagramSectionProps> = ({
                 type="button"
                 aria-pressed={allViewsDensity === 'compact'}
                 onClick={() => setAllViewsDensity('compact')}
-                className={`px-2 py-0.5 text-[11px] font-medium rounded transition-colors gv-ring ${
+                className={`px-2 py-0.5 text-xs font-medium rounded transition-colors gv-ring ${
                   allViewsDensity === 'compact'
                     ? 'gv-surface gv-text shadow-xs'
                     : 'gv-text-muted hover:gv-text'
@@ -418,7 +418,7 @@ export const DiagramSection: React.FC<DiagramSectionProps> = ({
                 type="button"
                 aria-pressed={allViewsDensity === 'full'}
                 onClick={() => setAllViewsDensity('full')}
-                className={`px-2 py-0.5 text-[11px] font-medium rounded transition-colors gv-ring ${
+                className={`px-2 py-0.5 text-xs font-medium rounded transition-colors gv-ring ${
                   allViewsDensity === 'full'
                     ? 'gv-surface gv-text shadow-xs'
                     : 'gv-text-muted hover:gv-text'
@@ -583,7 +583,7 @@ export const DiagramSection: React.FC<DiagramSectionProps> = ({
               ? 'No active gene lists yet'
               : `Only 1 active gene list (${analysis.sets[0].name}: ${analysis.sets[0].uniqueCount.toLocaleString()} genes)`}
           </p>
-          <p className="mt-1.5 text-xs gv-text-muted max-w-md mx-auto">
+          <p className="mt-1.5 text-body gv-text-muted max-w-md mx-auto">
             Paste or upload genes into at least 2 set cards above to compute overlaps. Empty cards are automatically excluded.
           </p>
         </div>
@@ -641,7 +641,7 @@ export const DiagramSection: React.FC<DiagramSectionProps> = ({
                         onClick={() => setEnlargedPanel(panelType)}
                         aria-label={`Enlarge ${PANEL_TITLES[panelType]}`}
                         title={`Enlarge ${PANEL_TITLES[panelType]}`}
-                        className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-medium gv-btn-secondary border rounded transition-colors gv-ring"
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 text-xs font-medium gv-btn-secondary border rounded transition-colors gv-ring"
                       >
                         <Maximize2 className="w-3 h-3" aria-hidden="true" />
                         <span className="hidden sm:inline">Enlarge</span>
@@ -649,7 +649,7 @@ export const DiagramSection: React.FC<DiagramSectionProps> = ({
                       <button
                         type="button"
                         onClick={() => onChangeVizMode(panelType)}
-                        className="text-[11px] font-medium gv-accent-text hover:underline whitespace-nowrap gv-ring rounded px-1"
+                        className="text-xs font-medium gv-accent-text hover:underline whitespace-nowrap gv-ring rounded px-1"
                       >
                         Focus tab
                       </button>
@@ -736,7 +736,7 @@ export const DiagramSection: React.FC<DiagramSectionProps> = ({
                 <h3 id="enlarged-plot-title" className="text-sm sm:text-base font-semibold gv-text truncate">
                   {PANEL_TITLES[enlargedPanel]}
                 </h3>
-                <p className="text-[11px] gv-text-muted">
+                <p className="text-body gv-text-muted">
                   Click any overlap count, bar, or cell to open the Overlap Gene List popup. Press Escape to close.
                 </p>
               </div>
@@ -757,7 +757,7 @@ export const DiagramSection: React.FC<DiagramSectionProps> = ({
                     type="button"
                     onClick={() => setLightboxZoom(1)}
                     title="Reset zoom"
-                    className="px-2 py-1 text-[11px] font-mono tabular-nums gv-text border-x gv-border gv-row-hover"
+                    className="px-2 py-1 text-sm font-mono tabular-nums gv-text border-x gv-border gv-row-hover"
                   >
                     {Math.round(lightboxZoom * 100)}%
                   </button>

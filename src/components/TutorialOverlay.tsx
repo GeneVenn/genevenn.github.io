@@ -71,12 +71,12 @@ const CommandBlock: React.FC<CommandBlockProps> = ({
   return (
     <div className="rounded-md border border-slate-700 bg-slate-900 text-slate-100 overflow-hidden max-w-full">
       <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-slate-800 border-b border-slate-700">
-        <span className="text-[11px] font-semibold text-slate-200 truncate">{label}</span>
+        <span className="text-xs font-semibold text-slate-200 truncate">{label}</span>
         <button
           type="button"
           onClick={() => onCopy(id, command)}
           aria-label={`Copy ${label} command`}
-          className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium text-slate-100 bg-slate-700 hover:bg-slate-600 border border-slate-500 rounded transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-1 focus-visible:ring-offset-slate-800"
+          className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium text-slate-100 bg-slate-700 hover:bg-slate-600 border border-slate-500 rounded transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-1 focus-visible:ring-offset-slate-800"
         >
           {isCopied ? (
             <Check className="w-3 h-3 text-emerald-300" aria-hidden="true" />
@@ -86,7 +86,7 @@ const CommandBlock: React.FC<CommandBlockProps> = ({
           <span>{isCopied ? 'Copied' : 'Copy'}</span>
         </button>
       </div>
-      <pre className="p-3 text-xs font-mono leading-relaxed text-slate-100 overflow-x-auto max-w-full">
+      <pre className="p-3 text-sm font-mono leading-relaxed text-slate-100 overflow-x-auto max-w-full">
         <code>{command}</code>
       </pre>
     </div>
@@ -168,7 +168,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
             </h1>
           </div>
         </div>
-        <span className="hidden md:inline text-xs gv-text-muted whitespace-nowrap">
+        <span className="hidden xl:inline text-xs gv-text-muted whitespace-nowrap">
           Your pasted gene lists stay intact in memory while reading.
         </span>
       </div>
@@ -193,9 +193,9 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
           ))}
         </nav>
 
-        <article className="min-w-0 space-y-6 text-sm gv-text-secondary leading-relaxed max-w-3xl">
+        <article className="min-w-0 space-y-6 text-body gv-text-secondary max-w-3xl">
           <section id="guide-architecture" className="scroll-mt-20 gv-surface border gv-border rounded-lg p-4 sm:p-6 space-y-3">
-            <h2 className="text-lg font-semibold gv-text">System Architecture</h2>
+            <h2 className="text-section tracking-tight font-semibold gv-text">System Architecture</h2>
             <button
               ref={enlargeButtonRef}
               type="button"
@@ -243,8 +243,8 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
 
           {/* Section 1 */}
           <section id="guide-quickstart" className="scroll-mt-20 gv-surface border gv-border rounded-lg p-6 space-y-3">
-            <h2 className="text-lg font-semibold gv-text">1. Quick Start &amp; Using GeneVenn 2.0</h2>
-            <ol className="list-decimal pl-5 space-y-2 text-xs sm:text-sm">
+            <h2 className="text-section tracking-tight font-semibold gv-text">1. Quick Start &amp; Using GeneVenn 2.0</h2>
+            <ol className="list-decimal pl-5 space-y-2 text-body">
               <li>
                 <strong>Enter or Upload Gene Lists:</strong> Paste gene symbols separated by newlines,
                 tabs, commas, semicolons, or spaces into any set card, or drag-and-drop{' '}
@@ -285,14 +285,14 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
 
           {/* Section 2 */}
           <section id="guide-visualizations" className="scroll-mt-20 gv-surface border gv-border rounded-lg p-6 space-y-3">
-            <h2 className="text-lg font-semibold gv-text">2. Choosing the Right Visualization</h2>
-            <p className="text-xs sm:text-sm">
+            <h2 className="text-section tracking-tight font-semibold gv-text">2. Choosing the Right Visualization</h2>
+            <p className="text-body">
               Classic Venn diagrams are intuitive for 2–3 sets, but visual clutter grows exponentially
               (2<sup>k</sup> − 1 regions: 15 regions at 4 sets, 31 at 5 sets, 63 at 6 sets). Use the
               cheat-sheet below or switch to <strong>All Views</strong> to see the optimal combination automatically.
             </p>
             <div className="overflow-x-auto border gv-border rounded-md">
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full text-left border-collapse text-sm leading-relaxed">
                 <caption className="sr-only">Visualization selection guide by number of active gene sets.</caption>
                 <thead className="gv-surface-alt border-b gv-border gv-text">
                   <tr>
@@ -331,16 +331,16 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
           <section id="guide-metrics" className="scroll-mt-20 gv-surface border gv-border rounded-lg p-6 space-y-4">
             <div className="flex items-center gap-2">
               <Calculator className="w-4 h-4 gv-accent-text" aria-hidden="true" />
-              <h2 className="text-lg font-semibold gv-text">3. What Every Metric Means &amp; How It&apos;s Calculated</h2>
+              <h2 className="text-section tracking-tight font-semibold gv-text">3. What Every Metric Means &amp; How It&apos;s Calculated</h2>
             </div>
-            <p className="text-xs sm:text-sm">
+            <p className="text-body">
               All factorials, binomial coefficients, and probability sums execute strictly in{' '}
               <strong>log-space</strong> using the Lanczos <code className="font-mono">logGamma</code>{' '}
               approximation, a cached <code className="font-mono">logFactorial</code> table, and{' '}
               <code className="font-mono">logSumExp</code>—preventing numerical overflow or{' '}
               <code className="font-mono">NaN</code> even when <code className="font-mono">N ≥ 50,000</code>.
             </p>
-            <dl className="space-y-3 text-xs sm:text-sm">
+            <dl className="space-y-3 text-body">
               <div className="p-3 gv-surface-alt border gv-border rounded-md">
                 <dt className="font-semibold gv-text">Exclusive vs. Inclusive Intersections</dt>
                 <dd className="mt-1">
@@ -389,14 +389,14 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
 
           {/* Section 4 */}
           <section id="guide-worked-example" className="scroll-mt-20 gv-surface border gv-border rounded-lg p-6 space-y-3">
-            <h2 className="text-lg font-semibold gv-text">4. Worked Mini-Example (Verify by Hand)</h2>
-            <p className="text-xs sm:text-sm">
+            <h2 className="text-section tracking-tight font-semibold gv-text">4. Worked Mini-Example (Verify by Hand)</h2>
+            <p className="text-body">
               Suppose your background universe has <strong className="font-mono">N = 20</strong> genes,
               Set A has <strong className="font-mono">|A| = 5</strong> genes, Set B has{' '}
               <strong className="font-mono">|B| = 4</strong> genes, and they share{' '}
               <strong className="font-mono">k = |A ∩ B| = 2</strong> genes:
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm font-mono">
               <div className="p-3 gv-surface-alt border gv-border rounded">
                 <div className="font-sans font-semibold gv-text mb-1">Set Similarity</div>
                 <div>Union = 5 + 4 − 2 = 7</div>
@@ -410,7 +410,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
                 <div>P(X ≥ 2) = (1050 + 150 + 5) / 4845 = <strong>0.2487</strong></div>
               </div>
             </div>
-            <p className="text-xs gv-text-muted">
+            <p className="text-body gv-text-muted">
               Here <code className="font-mono">C(20,4) = 4,845</code>,{' '}
               <code className="font-mono">C(5,2)·C(15,2) = 1,050</code>,{' '}
               <code className="font-mono">C(5,3)·C(15,1) = 150</code>, and{' '}
@@ -421,8 +421,8 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
 
           {/* Section 5 */}
           <section id="guide-interpretation" className="scroll-mt-20 gv-surface border gv-border rounded-lg p-6 space-y-3">
-            <h2 className="text-lg font-semibold gv-text">5. How to Interpret Results &amp; Common Pitfalls</h2>
-            <ul className="list-disc pl-5 space-y-2 text-xs sm:text-sm">
+            <h2 className="text-section tracking-tight font-semibold gv-text">5. How to Interpret Results &amp; Common Pitfalls</h2>
+            <ul className="list-disc pl-5 space-y-2 text-body">
               <li>
                 <strong>Choosing the Right Background Universe (N):</strong> Use the set of genes{' '}
                 <em>actually measured/expressed</em> in your assay (upload a custom background{' '}
@@ -464,16 +464,16 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
           <section id="guide-privacy" className="scroll-mt-20 gv-surface border gv-border rounded-lg p-6 space-y-3">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
-              <h2 className="text-lg font-semibold gv-text">6. Privacy, Zero-Network &amp; How to Verify It Yourself</h2>
+              <h2 className="text-section tracking-tight font-semibold gv-text">6. Privacy, Zero-Network &amp; How to Verify It Yourself</h2>
             </div>
-            <p className="text-xs sm:text-sm">
+            <p className="text-body">
               GeneVenn 2.0 enforces a strict browser Content-Security-Policy:{' '}
               <code className="font-mono gv-text gv-surface-alt px-1.5 py-0.5 rounded border gv-border">
                 default-src &apos;self&apos;; connect-src &apos;none&apos;; img-src &apos;self&apos; data: blob:; script-src &apos;self&apos;;
               </code>
               . No gene lists, uploaded files, cookies, analytics, or font requests ever leave your browser.
             </p>
-            <div className="p-3.5 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-md text-xs text-emerald-950 dark:text-emerald-100 space-y-1.5">
+            <div className="p-3.5 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-md text-body text-emerald-950 dark:text-emerald-100 space-y-1.5">
               <div className="font-semibold">3-Step Self-Verification (Browser DevTools)</div>
               <ol className="list-decimal pl-5 space-y-1">
                 <li>Open Browser DevTools (<kbd className="px-1 py-0.5 gv-surface border gv-border rounded font-mono">F12</kbd> or <kbd className="px-1 py-0.5 gv-surface border gv-border rounded font-mono">Cmd+Opt+I</kbd>) and select the <strong>Network</strong> tab.</li>
@@ -487,15 +487,15 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
           <section id="guide-accessibility" className="scroll-mt-20 gv-surface border gv-border rounded-lg p-6 space-y-4">
             <div className="flex items-center gap-2">
               <Keyboard className="w-4 h-4 gv-accent-text" aria-hidden="true" />
-              <h2 className="text-lg font-semibold gv-text">7. Accessibility, Keyboard Guide &amp; FAQ</h2>
+              <h2 className="text-section tracking-tight font-semibold gv-text">7. Accessibility, Keyboard Guide &amp; FAQ</h2>
             </div>
-            <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+            <ul className="list-disc pl-5 space-y-1.5 text-body">
               <li><strong>Skip Link:</strong> Press <kbd className="px-1 py-0.5 gv-surface-alt border gv-border-strong rounded font-mono">Tab</kbd> on page load to jump straight to Main Content.</li>
               <li><strong>Diagram Navigation:</strong> Use <kbd className="px-1 py-0.5 gv-surface-alt border gv-border-strong rounded font-mono">ArrowLeft</kbd> / <kbd className="px-1 py-0.5 gv-surface-alt border gv-border-strong rounded font-mono">ArrowRight</kbd> to switch diagram tabs, <kbd className="px-1 py-0.5 gv-surface-alt border gv-border-strong rounded font-mono">Tab</kbd> to focus any Venn region / UpSet bar / Heatmap cell, and <kbd className="px-1 py-0.5 gv-surface-alt border gv-border-strong rounded font-mono">Enter</kbd> or <kbd className="px-1 py-0.5 gv-surface-alt border gv-border-strong rounded font-mono">Space</kbd> to open its Overlap Gene List popup.</li>
               <li><strong>Modals &amp; Colorblind Support:</strong> Press <kbd className="px-1 py-0.5 gv-surface-alt border gv-border-strong rounded font-mono">Escape</kbd> to close any modal or drawer. Enable <em>SVG pattern / hatch fills</em> in the sidebar alongside the default Okabe-Ito palette for color-independent publication figures.</li>
             </ul>
 
-            <div className="pt-2 border-t gv-border space-y-2.5 text-xs sm:text-sm">
+            <div className="pt-2 border-t gv-border space-y-2.5 text-body">
               <h3 className="font-semibold gv-text">Frequently Asked Questions</h3>
               <div>
                 <p className="font-semibold gv-text">Why does Share #Link warn on very large datasets?</p>
@@ -517,20 +517,20 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <HardDriveDownload className="w-4 h-4 gv-accent-text shrink-0" aria-hidden="true" />
-                <h2 className="text-lg font-semibold gv-text">8. Local / Offline Personal Installation</h2>
+                <h2 className="text-section tracking-tight font-semibold gv-text">8. Local / Offline Personal Installation</h2>
               </div>
-              <span className="inline-flex items-center px-2 py-0.5 text-[11px] font-semibold gv-accent-soft border rounded">
+              <span className="inline-flex items-center px-2 py-0.5 text-xs font-semibold gv-accent-soft border rounded">
                 100% Offline · 127.0.0.1 Localhost Only
               </span>
             </div>
 
-            <p className="text-xs sm:text-sm">
+            <p className="text-body">
               You can run GeneVenn 2.0 strictly on your own laptop, lab workstation, or air-gapped computer—even with Wi-Fi turned completely off. Every command below binds to{' '}
               <code className="font-mono gv-text">127.0.0.1</code> (localhost) so the local server is strictly private to your machine and never reachable by other devices on your network.
             </p>
 
             {/* Quick Note: Why not double-click index.html? */}
-            <div className="p-3.5 gv-surface-alt border gv-border rounded-md text-xs space-y-1">
+            <div className="p-3.5 gv-surface-alt border gv-border rounded-md text-body space-y-1">
               <div className="font-semibold gv-text">
                 Why not double-click <code className="font-mono">index.html</code> directly?
               </div>
@@ -543,7 +543,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
               <h3 id="offline-guides-title" className="text-sm font-semibold gv-text">
                 Interactive Step-by-Step Offline Guides (Methods 1–5)
               </h3>
-              <p className="text-xs gv-text-muted">Each guide opens in a new tab.</p>
+              <p className="text-body gv-text-muted">Each guide opens in a new tab.</p>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {OFFLINE_GUIDES.map(({ href, label }) => (
                   <li key={href} className="min-w-0">
@@ -558,7 +558,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
 
             {/* Comparison Quick Table */}
             <div className="overflow-x-auto border gv-border rounded-md">
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full text-left border-collapse text-sm leading-relaxed">
                 <caption className="sr-only">Comparison of local and offline installation methods for GeneVenn 2.0.</caption>
                 <thead className="gv-surface-alt border-b gv-border gv-text">
                   <tr>
@@ -605,11 +605,11 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
                 <h3 className="text-sm sm:text-base font-semibold gv-text">
                   Method 1 — Quickest: Pre-Built Release + Python
                 </h3>
-                <span className="inline-flex items-center px-2 py-0.5 text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 rounded">
+                <span className="inline-flex items-center px-2 py-0.5 text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 rounded">
                   No Admin Rights · No Node · No Docker
                 </span>
               </div>
-              <p className="text-xs sm:text-sm">
+              <p className="text-body">
                 <strong>Prerequisite:</strong> Python 3. Download <code className="font-mono gv-text">genevenn2-dist.zip</code> from Releases → Assets at{' '}
                 <a
                   href="https://github.com/genevenn/genevenn.github.io/releases"
@@ -635,7 +635,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
                 copiedId={copiedId}
                 onCopy={handleCopyCommand}
               />
-              <p className="text-xs gv-text-muted">
+              <p className="text-body gv-text-muted">
                 Open <code className="font-mono gv-text">http://127.0.0.1:8000</code> in any browser (works with Wi-Fi OFF). Press <kbd className="px-1 py-0.5 gv-surface-alt border gv-border-strong rounded font-mono">Ctrl+C</kbd> to stop; delete the <code className="font-mono">genevenn2-dist</code> folder to uninstall; download a newer release ZIP to update.
               </p>
             </div>
@@ -646,14 +646,14 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
                 <h3 className="text-sm sm:text-base font-semibold gv-text">
                   Methods 2–3 — Build from Source with Node.js (Conda or nvm)
                 </h3>
-                <span className="inline-flex items-center px-2 py-0.5 text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 rounded">
+                <span className="inline-flex items-center px-2 py-0.5 text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 rounded">
                   No Admin Rights
                 </span>
               </div>
-              <p className="text-xs sm:text-sm">
+              <p className="text-body">
                 Use Node 22.22+ / <strong>Node 24 LTS</strong> (recommended) to avoid the Node 20 <code className="font-mono">undici</code> error in <code className="font-mono">jsdom@31</code>. Run <code className="font-mono">npm run build</code> before <code className="font-mono">npx vitest run</code>; tests inspect built artifacts.
               </p>
-              <p className="text-xs sm:text-sm">
+              <p className="text-body">
                 <strong>Option A — Conda / Mamba (popular in bioinformatics, user-level):</strong>
               </p>
               <CommandBlock
@@ -663,7 +663,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
                 copiedId={copiedId}
                 onCopy={handleCopyCommand}
               />
-              <p className="text-xs gv-text-muted">
+              <p className="text-body gv-text-muted">
                 <strong>Option B — User-level <code className="font-mono">nvm</code> or portable Windows Node zip:</strong> On macOS/Linux without Conda, install Node 24 LTS in your home directory via <code className="font-mono">nvm install 24 &amp;&amp; nvm use 24</code> (no <code className="font-mono">sudo</code>). On Windows without admin rights, unzip the official Node.js 24 LTS portable <code className="font-mono">.zip</code> into a user folder and add it to your user <code className="font-mono">PATH</code>.
               </p>
               <CommandBlock
@@ -673,7 +673,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
                 copiedId={copiedId}
                 onCopy={handleCopyCommand}
               />
-              <p className="text-xs gv-text-muted">
+              <p className="text-body gv-text-muted">
                 Open <code className="font-mono gv-text">http://127.0.0.1:4173</code>. Developers wanting to edit or customize the app can run <code className="font-mono gv-text">npm run dev -- --host 127.0.0.1</code>. Update via <code className="font-mono">git pull &amp;&amp; npm ci &amp;&amp; npm run build</code>; stop with <kbd className="px-1 py-0.5 gv-surface-alt border gv-border-strong rounded font-mono">Ctrl+C</kbd>; uninstall by deleting the folder.
               </p>
             </div>
@@ -684,11 +684,11 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
                 <h3 className="text-sm sm:text-base font-semibold gv-text">
                   Method 4 — Docker or Rootless Podman (Isolated &amp; Reproducible)
                 </h3>
-                <span className="inline-flex items-center px-2 py-0.5 text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 rounded">
+                <span className="inline-flex items-center px-2 py-0.5 text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 rounded">
                   Non-Root UID 101 · Rootless Podman Ready
                 </span>
               </div>
-              <p className="text-xs sm:text-sm">
+              <p className="text-body">
                 The repository&apos;s <code className="font-mono gv-text">Dockerfile</code> builds a minimal, <strong>non-root</strong>{' '}
                 <code className="font-mono gv-text">nginxinc/nginx-unprivileged:alpine</code> container on port <code className="font-mono">8080</code> with full HTTP CSP headers (<code className="font-mono">connect-src &apos;none&apos;</code>).
               </p>
@@ -713,7 +713,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
                 copiedId={copiedId}
                 onCopy={handleCopyCommand}
               />
-              <p className="text-xs gv-text-muted">
+              <p className="text-body gv-text-muted">
                 Open <code className="font-mono gv-text">http://127.0.0.1:8080</code>. Stop with <kbd className="px-1 py-0.5 gv-surface-alt border gv-border-strong rounded font-mono">Ctrl+C</kbd>; update by pulling &amp; rebuilding; uninstall via <code className="font-mono">docker rmi genevenn2:local</code> (or <code className="font-mono">podman rmi genevenn2:local</code>) and deleting the folder.
               </p>
             </div>
@@ -721,7 +721,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
             {/* Troubleshooting & Safety Checklist */}
             <div className="pt-2 border-t gv-border space-y-2">
               <h3 className="text-sm font-semibold gv-text">Troubleshooting &amp; Safety Checklist</h3>
-              <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+              <ul className="list-disc pl-5 space-y-1.5 text-body">
                 <li>
                   <strong>Port already in use:</strong> Change <code className="font-mono">8000</code> → <code className="font-mono">8001</code> (Python) or <code className="font-mono">8080</code> → <code className="font-mono">8090</code> (Docker/Podman: <code className="font-mono">-p 127.0.0.1:8090:8080</code>) and open the matching URL.
                 </li>
@@ -743,15 +743,15 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Terminal className="w-4 h-4 gv-accent-text shrink-0" aria-hidden="true" />
-                <h2 className="text-lg font-semibold gv-text">9. CLI, MCP Server &amp; LLM Integration</h2>
+                <h2 className="text-section tracking-tight font-semibold gv-text">9. CLI, MCP Server &amp; LLM Integration</h2>
               </div>
-              <span className="inline-flex items-center px-2 py-0.5 text-[11px] font-semibold gv-accent-soft border rounded">
+              <span className="inline-flex items-center px-2 py-0.5 text-xs font-semibold gv-accent-soft border rounded">
                 100% Local · Shared Exact Engine
               </span>
             </div>
 
             {/* Why No Hosted Public REST API */}
-            <div className="p-3.5 gv-surface-alt border gv-border rounded-md text-xs space-y-1">
+            <div className="p-3.5 gv-surface-alt border gv-border rounded-md text-body space-y-1">
               <div className="font-semibold gv-text">Why No Hosted Public REST API?</div>
               <p>
                 GeneVenn 2.0 intentionally has <strong>no hosted cloud REST API</strong>: static hosting ensures <strong>$0 long-term sustainability</strong>, <strong>zero link rot</strong>, and <strong>100% privacy for unpublished genomic data</strong>. The local CLI, local <code className="font-mono">stdio</code> MCP server, and static <code className="font-mono">llms.txt</code> + <code className="font-mono">#gv2=</code> deep links solve pipeline and AI workflows better without any data leaving your machine.
@@ -764,11 +764,11 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
                 <h3 className="text-sm sm:text-base font-semibold gv-text">
                   Local CLI Quick Start &amp; Bioinformatics Pipelines
                 </h3>
-                <span className="inline-flex items-center px-2 py-0.5 text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 rounded">
+                <span className="inline-flex items-center px-2 py-0.5 text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 rounded">
                   No Admin Rights (Conda / nvm)
                 </span>
               </div>
-              <p className="text-xs sm:text-sm">
+              <p className="text-body">
                 Build the standalone CLI once (<code className="font-mono gv-text">npm ci &amp;&amp; npm run build:cli</code>) and run directly via <code className="font-mono gv-text">node cli/dist/index.js</code> (or run <code className="font-mono gv-text">cd cli &amp;&amp; npm link</code> inside your Conda/<code className="font-mono">nvm</code> environment).
               </p>
               <CommandBlock
@@ -807,15 +807,15 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
                 <h3 className="text-sm sm:text-base font-semibold gv-text">
                   Local <code className="font-mono">stdio</code> MCP Server (ChatGPT Desktop, Codex, Claude Desktop, Cursor, Gemini CLI, VS Code)
                 </h3>
-                <span className="inline-flex items-center px-2 py-0.5 text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 rounded">
+                <span className="inline-flex items-center px-2 py-0.5 text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 rounded">
                   5 Tools · Zero Network · No Admin
                 </span>
               </div>
-              <p className="text-xs sm:text-sm">
+              <p className="text-body">
                 Build once via <code className="font-mono gv-text">npm ci &amp;&amp; npm run build:mcp</code>, then register <code className="font-mono gv-text">mcp/dist/server.js</code> in your MCP client (replace <code className="font-mono">/ABSOLUTE/PATH/TO/genevenn.github.io</code> with your local folder path):
               </p>
               <h4 className="text-sm font-semibold gv-text">ChatGPT Desktop GUI (local STDIO)</h4>
-              <p className="text-xs sm:text-sm">
+              <p className="text-body">
                 Open Settings → MCP servers → Add server (in some versions, Plugins / MCPs → Connect to a custom MCP).
                 Name: genevenn2. Type: STDIO. Enter your real, plain absolute paths in the fields below,
                 with no $ variables, no quotes, and no [ ] brackets. Leave environment variables blank; save and restart.
@@ -839,7 +839,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
                 copiedId={copiedId}
                 onCopy={handleCopyCommand}
               />
-              <p className="text-xs"><a href="https://learn.chatgpt.com/docs/extend/mcp" target="_blank" rel="noopener noreferrer" className="gv-accent-text underline gv-ring rounded">Official OpenAI MCP setup documentation</a></p>
+              <p className="text-body"><a href="https://learn.chatgpt.com/docs/extend/mcp" target="_blank" rel="noopener noreferrer" className="gv-accent-text underline gv-ring rounded">Official OpenAI MCP setup documentation</a></p>
               <CommandBlock
                 id="mcp-claude"
                 label="Claude Desktop (claude_desktop_config.json)"
@@ -861,7 +861,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
                 copiedId={copiedId}
                 onCopy={handleCopyCommand}
               />
-              <div className="p-3.5 gv-surface-alt border gv-border rounded-md text-xs space-y-1.5">
+              <div className="p-3.5 gv-surface-alt border gv-border rounded-md text-body space-y-1.5">
                 <div className="font-semibold gv-text">5 Example Prompts for Your MCP-Connected AI Assistant</div>
                 <ol className="list-decimal pl-5 space-y-1">
                   <li>&ldquo;Compare my 3 local DEG files <code className="font-mono">breast.csv</code>, <code className="font-mono">lung.csv</code>, and <code className="font-mono">colon.csv</code> against 18,500 expressed genes and report the exact 3-way p-value and BH-FDR.&rdquo;</li>
@@ -878,7 +878,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
               <h3 className="text-sm sm:text-base font-semibold gv-text">
                 Using <code className="font-mono">llms.txt</code> &amp; <code className="font-mono">#hash</code> Deep Links (Zero Install)
               </h3>
-              <p className="text-xs sm:text-sm">
+              <p className="text-body">
                 Point any cloud or web LLM to{' '}
                 <a
                   href="https://genevenn.github.io/llms.txt"
@@ -909,7 +909,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, onClose 
             {/* Security, Privacy & Troubleshooting */}
             <div className="pt-2 border-t gv-border space-y-2">
               <h3 className="text-sm font-semibold gv-text">Security, Privacy &amp; Troubleshooting</h3>
-              <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+              <ul className="list-disc pl-5 space-y-1.5 text-body">
                 <li>
                   <strong>Clean <code className="font-mono">stdio</code> protocol:</strong> The MCP server never prints logs to <code className="font-mono">stdout</code> (zero <code className="font-mono">console.log</code>), ensuring valid JSON-RPC framing across every MCP client.
                 </li>

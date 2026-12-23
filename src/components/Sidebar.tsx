@@ -108,7 +108,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <div className="p-3.5 space-y-5 text-xs gv-text-secondary">
       {/* 1. Set Setup */}
       <div>
-        <h2 className="text-xs font-semibold gv-text tracking-tight mb-2">
+        <h2 className="text-[19px] leading-snug font-semibold gv-text tracking-tight mb-2">
           Set Setup ({setCount} Sets)
         </h2>
         <div className="grid grid-cols-3 gap-1.5">
@@ -138,7 +138,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* 2. Visualization Mode */}
       <div className="pt-3.5 border-t gv-border">
-        <label htmlFor="sidebar-viz-mode" className="block text-xs font-semibold gv-text mb-2">
+        <label htmlFor="sidebar-viz-mode" className="block text-[19px] leading-snug tracking-tight font-semibold gv-text mb-2">
           Visualization Mode
         </label>
         <div className="grid grid-cols-1 gap-1.5" role="radiogroup" aria-label="Visualization mode">
@@ -169,10 +169,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* 3. Figure Styling */}
       <div className="pt-3.5 border-t gv-border space-y-2.5">
-        <h2 className="text-xs font-semibold gv-text tracking-tight">Figure Styling</h2>
+        <h2 className="text-[19px] leading-snug font-semibold gv-text tracking-tight">Figure Styling</h2>
 
         <div>
-          <label htmlFor="diagram-title-input" className="block text-[11px] font-medium gv-text-secondary mb-1">
+          <label htmlFor="diagram-title-input" className="block text-xs font-medium gv-text-secondary mb-1">
             Diagram Title
           </label>
           <input
@@ -187,7 +187,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label htmlFor="font-family-select" className="block text-[11px] font-medium gv-text-secondary mb-1">
+            <label htmlFor="font-family-select" className="block text-xs font-medium gv-text-secondary mb-1">
               Font Family
             </label>
             <select
@@ -203,7 +203,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           <div>
-            <label htmlFor="canvas-bg-select" className="block text-[11px] font-medium gv-text-secondary mb-1">
+            <label htmlFor="canvas-bg-select" className="block text-xs font-medium gv-text-secondary mb-1">
               Export Background
             </label>
             <select
@@ -220,7 +220,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         <div>
-          <label htmlFor="palette-select" className="block text-[11px] font-medium gv-text-secondary mb-1">
+          <label htmlFor="palette-select" className="block text-xs font-medium gv-text-secondary mb-1">
             Diagram Color Palette
           </label>
           <select
@@ -249,7 +249,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Sliders */}
         <div className="space-y-2">
           <div>
-            <div className="flex justify-between text-[11px]">
+            <div className="flex justify-between text-xs">
               <label htmlFor="title-size-range" className="font-medium gv-text-secondary">
                 Title Size
               </label>
@@ -268,7 +268,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           <div>
-            <div className="flex justify-between text-[11px]">
+            <div className="flex justify-between text-xs">
               <label htmlFor="label-size-range" className="font-medium gv-text-secondary">
                 Label Size
               </label>
@@ -287,7 +287,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           <div>
-            <div className="flex justify-between text-[11px]">
+            <div className="flex justify-between text-xs">
               <label htmlFor="stroke-width-range" className="font-medium gv-text-secondary">
                 Stroke Width
               </label>
@@ -306,7 +306,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           <div>
-            <div className="flex justify-between text-[11px]">
+            <div className="flex justify-between text-xs">
               <label htmlFor="fill-opacity-range" className="font-medium gv-text-secondary">
                 Fill Opacity
               </label>
@@ -379,7 +379,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* 4. Data Hygiene & Background Universe */}
       <div className="pt-3.5 border-t gv-border space-y-2">
-        <h2 className="text-xs font-semibold gv-text tracking-tight">
+        <h2 className="text-[19px] leading-snug font-semibold gv-text tracking-tight">
           Data Hygiene &amp; Universe
         </h2>
 
@@ -414,7 +414,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </label>
 
         <div className="pt-1.5">
-          <label htmlFor="universe-size-input" className="block text-[11px] font-medium gv-text-secondary mb-1">
+          <label htmlFor="universe-size-input" className="block text-xs font-medium gv-text-secondary mb-1">
             Background Universe Size (N)
           </label>
           <input
@@ -430,7 +430,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 universeSize: Math.max(1, Number(e.target.value) || 1),
               })
             }
-            className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums gv-input border rounded disabled:opacity-55"
+            className="w-full px-2.5 py-1.5 text-sm font-mono tabular-nums gv-input border rounded disabled:opacity-55"
           />
 
           <div className="mt-2">
@@ -446,7 +446,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 type="button"
                 onClick={() => bgFileInputRef.current?.click()}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium gv-btn-secondary border rounded transition-colors gv-ring"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium gv-btn-secondary border rounded transition-colors gv-ring"
               >
                 <Upload className="w-3 h-3" aria-hidden="true" />
                 {background.customFileName ? 'Replace Background' : 'Upload Background (.txt/.csv)'}
@@ -470,7 +470,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
 
             {background.mode === 'list' && background.customListText.trim().length > 0 && (
-              <p className="mt-1 text-[11px] gv-text-muted truncate">
+              <p className="mt-1 text-body gv-text-muted truncate">
                 Using <span className="font-medium gv-text">{background.customFileName || 'custom list'}</span> (
                 {backgroundValidation.customListUniqueCount.toLocaleString()} unique)
               </p>
@@ -479,7 +479,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {backgroundValidation.warning && (
               <div
                 role="alert"
-                className="mt-2 p-2 rounded bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-[11px] text-amber-900 dark:text-amber-100 flex items-start gap-1.5 leading-snug"
+                className="mt-2 p-2 rounded bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-xs text-amber-900 dark:text-amber-100 flex items-start gap-1.5 leading-snug"
               >
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-700 dark:text-amber-300" aria-hidden="true" />
                 <span>{backgroundValidation.warning}</span>
@@ -491,12 +491,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* 5. Outbound Gene Link Target */}
       <div className="pt-3.5 border-t gv-border space-y-2 pb-5">
-        <h2 className="text-xs font-semibold gv-text tracking-tight">
+        <h2 className="text-[19px] leading-snug font-semibold gv-text tracking-tight">
           Outbound Gene Link Target
         </h2>
 
         <div>
-          <label htmlFor="outbound-db-select" className="block text-[11px] font-medium gv-text-secondary mb-1">
+          <label htmlFor="outbound-db-select" className="block text-xs font-medium gv-text-secondary mb-1">
             Database
           </label>
           <select
@@ -514,7 +514,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         <div>
-          <label htmlFor="outbound-species-select" className="block text-[11px] font-medium gv-text-secondary mb-1">
+          <label htmlFor="outbound-species-select" className="block text-xs font-medium gv-text-secondary mb-1">
             Species
           </label>
           <select
@@ -531,7 +531,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </select>
         </div>
 
-        <p className="text-[11px] gv-text-muted leading-snug">
+        <p className="text-body gv-text-muted">
           Passive links only — databases open in a new tab only when you click an individual gene.
         </p>
       </div>
@@ -563,7 +563,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
             <span
               aria-hidden="true"
-              className="text-[10px] font-semibold tracking-wider gv-text-muted [writing-mode:vertical-rl] rotate-180 select-none mt-2"
+              className="text-xs font-semibold tracking-wider gv-text-muted [writing-mode:vertical-rl] rotate-180 select-none mt-2"
             >
               CONTROLS
             </span>
@@ -571,7 +571,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ) : (
           <>
             <div className="sticky top-0 z-10 flex items-center justify-between px-3.5 py-2.5 gv-surface border-b shrink-0">
-              <span className="text-xs font-semibold gv-text">Controls &amp; Styling</span>
+              <span className="text-sm font-semibold gv-text">Controls &amp; Styling</span>
               <button
                 type="button"
                 onClick={onToggleDesktopCollapse}
@@ -579,7 +579,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 aria-controls="desktop-controls-sidebar"
                 aria-label="Collapse sidebar"
                 title="Collapse sidebar"
-                className="inline-flex items-center gap-1 px-1.5 py-1 text-[11px] font-medium gv-text-muted hover:gv-text gv-row-hover rounded transition-colors gv-ring"
+                className="inline-flex items-center gap-1 px-1.5 py-1 text-xs font-medium gv-text-muted hover:gv-text gv-row-hover rounded transition-colors gv-ring"
               >
                 <PanelLeftClose className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Hide</span>

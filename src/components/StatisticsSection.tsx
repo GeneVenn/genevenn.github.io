@@ -63,10 +63,10 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
     >
       <div className="flex flex-wrap items-end justify-between gap-2 pb-3 border-b gv-border">
         <div>
-          <h2 id="statistics-heading" className="text-base sm:text-lg font-semibold gv-text tracking-tight">
+          <h2 id="statistics-heading" className="text-section font-semibold gv-text tracking-tight">
             Deep Set Overlap Statistics
           </h2>
-          <p className="text-xs gv-text-muted mt-0.5">
+          <p className="text-body gv-text-muted mt-0.5">
             Exact log-space Hypergeometric / Fisher&apos;s Exact pairwise tests and SuperExactTest-style multi-set probabilities against background universe{' '}
             <span className="font-mono font-semibold gv-text">
               N = {analysis.background.effectiveN.toLocaleString()}
@@ -89,21 +89,21 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
       {/* Compact Single-Strip Horizontal KPI Summary */}
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
         <div className="p-3.5 gv-surface-alt border rounded-md">
-          <div className="text-[11px] font-medium gv-text-muted">Total Union Genes</div>
+          <div className="text-xs font-medium gv-text-muted">Total Union Genes</div>
           <div className="mt-0.5 text-xl font-mono tabular-nums font-bold gv-text leading-tight">
             {analysis.unionKeys.length.toLocaleString()}
           </div>
-          <div className="mt-0.5 text-[11px] gv-text-muted">
+          <div className="mt-0.5 text-xs gv-text-muted">
             Across {analysis.sets.length} active sets
           </div>
         </div>
 
         <div className="p-3.5 gv-surface-alt border rounded-md">
-          <div className="text-[11px] font-medium gv-text-muted">Core Overlap (All Sets)</div>
+          <div className="text-xs font-medium gv-text-muted">Core Overlap (All Sets)</div>
           <div className="mt-0.5 text-xl font-mono tabular-nums font-bold gv-text leading-tight">
             {analysis.coreKeys.length.toLocaleString()}
           </div>
-          <div className="mt-0.5 text-[11px] font-mono tabular-nums gv-text-muted">
+          <div className="mt-0.5 text-sm font-mono tabular-nums gv-text-muted">
             {analysis.unionKeys.length > 0
               ? `${((analysis.coreKeys.length / analysis.unionKeys.length) * 100).toFixed(1)}% of union`
               : '0.0% of union'}
@@ -111,21 +111,21 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
         </div>
 
         <div className="p-3.5 gv-surface-alt border rounded-md">
-          <div className="text-[11px] font-medium gv-text-muted">Largest Set</div>
+          <div className="text-xs font-medium gv-text-muted">Largest Set</div>
           <div className="mt-0.5 text-xl font-mono tabular-nums font-bold gv-text leading-tight">
             {kpis.largestSet ? kpis.largestSet.uniqueCount.toLocaleString() : '0'}
           </div>
-          <div className="mt-0.5 text-[11px] gv-text-muted truncate">
+          <div className="mt-0.5 text-xs gv-text-muted truncate">
             {kpis.largestSet ? `${kpis.largestSet.letter}: ${kpis.largestSet.name}` : '—'}
           </div>
         </div>
 
         <div className="p-3.5 gv-surface-alt border rounded-md">
-          <div className="text-[11px] font-medium gv-text-muted">Most Similar Pair (Jaccard)</div>
+          <div className="text-xs font-medium gv-text-muted">Most Similar Pair (Jaccard)</div>
           <div className="mt-0.5 text-xl font-mono tabular-nums font-bold gv-text leading-tight">
             {kpis.mostSimilarPair ? kpis.mostSimilarPair.jaccard.toFixed(3) : '—'}
           </div>
-          <div className="mt-0.5 text-[11px] gv-text-muted truncate">
+          <div className="mt-0.5 text-xs gv-text-muted truncate">
             {kpis.mostSimilarPair
               ? `${kpis.mostSimilarPair.letterA} ∩ ${kpis.mostSimilarPair.letterB} (${kpis.mostSimilarPair.sharedCount.toLocaleString()} shared)`
               : '—'}
@@ -133,11 +133,11 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
         </div>
 
         <div className="p-3.5 gv-surface-alt border rounded-md col-span-2 sm:col-span-1">
-          <div className="text-[11px] font-medium gv-text-muted">Most Significant Overlap</div>
+          <div className="text-xs font-medium gv-text-muted">Most Significant Overlap</div>
           <div className="mt-0.5 text-base font-mono tabular-nums font-bold gv-text leading-tight">
             {kpis.mostSigMulti ? `p = ${formatPValue(kpis.mostSigMulti.pValue)}` : '—'}
           </div>
-          <div className="mt-1 text-[11px] gv-text-muted truncate font-mono tabular-nums">
+          <div className="mt-1 text-xs gv-text-muted truncate font-mono tabular-nums">
             {kpis.mostSigMulti
               ? `${kpis.mostSigMulti.expression} (${formatFoldEnrichment(kpis.mostSigMulti.foldEnrichment)} FE)`
               : 'No multi-set overlap'}
@@ -160,7 +160,7 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
         </div>
 
         <div className="max-h-72 overflow-auto border gv-border rounded-md">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full text-left border-collapse text-sm leading-relaxed">
             <caption className="sr-only">
               Pairwise gene set overlap metrics including shared count, Jaccard index, overlap coefficient, fold enrichment, exact hypergeometric p-value, and Benjamini-Hochberg FDR.
             </caption>
@@ -258,7 +258,7 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
               <button
                 type="button"
                 onClick={() => onChangeMultiSetMode('inclusive')}
-                className={`px-2 py-0.5 text-[11px] font-medium rounded transition-colors ${
+                className={`px-2 py-0.5 text-xs font-medium rounded transition-colors ${
                   multiSetMode === 'inclusive'
                     ? 'gv-surface gv-text shadow-xs'
                     : 'gv-text-muted hover:gv-text'
@@ -269,7 +269,7 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
               <button
                 type="button"
                 onClick={() => onChangeMultiSetMode('exclusive')}
-                className={`px-2 py-0.5 text-[11px] font-medium rounded transition-colors ${
+                className={`px-2 py-0.5 text-xs font-medium rounded transition-colors ${
                   multiSetMode === 'exclusive'
                     ? 'gv-surface gv-text shadow-xs'
                     : 'gv-text-muted hover:gv-text'
@@ -291,7 +291,7 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
         </div>
 
         <div className="max-h-72 overflow-auto border gv-border rounded-md">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full text-left border-collapse text-sm leading-relaxed">
             <caption className="sr-only">
               Exact multi-set intersection significance table showing observed counts, expected counts under independence, fold enrichment, SuperExactTest exact probability, and BH-FDR.
             </caption>
@@ -385,7 +385,7 @@ export const StatisticsSection: React.FC<StatisticsSectionProps> = ({
         </button>
 
         {showMethods && (
-          <div className="px-3.5 pb-3.5 pt-2 text-xs gv-text-secondary space-y-2 leading-relaxed border-t gv-border">
+          <div className="px-3.5 pb-3.5 pt-2 text-body gv-text-secondary space-y-2 border-t gv-border">
             <p>
               <strong>Pairwise Overlap Metrics:</strong> Jaccard Index{' '}
               <code className="font-mono gv-text">J(A,B) = |A ∩ B| / |A ∪ B|</code>; Overlap

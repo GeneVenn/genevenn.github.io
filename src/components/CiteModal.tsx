@@ -57,7 +57,7 @@ export const CiteModal: React.FC<CiteModalProps> = ({ open, onClose }) => {
     >
       <div className="gv-surface border gv-border rounded-lg shadow-xl w-full max-w-xl max-h-full flex flex-col overflow-hidden">
         <div className="px-5 py-3.5 shrink-0 border-b gv-border flex items-center justify-between">
-          <h2 id="cite-modal-title" className="text-base font-semibold gv-text">
+          <h2 id="cite-modal-title" className="text-section tracking-tight font-semibold gv-text">
             Cite GeneVenn 2.0
           </h2>
           <button
@@ -70,7 +70,7 @@ export const CiteModal: React.FC<CiteModalProps> = ({ open, onClose }) => {
           </button>
         </div>
 
-        <div className="p-5 space-y-4 text-xs gv-text-secondary overflow-y-auto">
+        <div className="p-5 space-y-4 text-body gv-text-secondary overflow-y-auto">
           <span role="status" className="sr-only">
             {copiedId && `Copied ${CITATIONS.find(({ id }) => id === copiedId)?.label}`}
           </span>
@@ -93,18 +93,18 @@ export const CiteModal: React.FC<CiteModalProps> = ({ open, onClose }) => {
                 </button>
               </div>
               {id === 'plain' ? (
-                <p className="p-3 gv-surface-alt border gv-border rounded leading-relaxed gv-text whitespace-pre-line [overflow-wrap:anywhere]">
+                <p className="p-3 gv-surface-alt border gv-border rounded gv-text whitespace-pre-line [overflow-wrap:anywhere]">
                   {text}
                 </p>
               ) : (
-                <pre className="p-3 bg-slate-900 text-slate-100 rounded font-mono whitespace-pre-wrap [overflow-wrap:anywhere] leading-relaxed border border-slate-800">
+                <pre className="p-3 bg-slate-900 text-slate-100 rounded text-sm font-mono whitespace-pre-wrap [overflow-wrap:anywhere] leading-relaxed border border-slate-800">
                   <code>{text}</code>
                 </pre>
               )}
             </div>
           ))}
 
-          <p className="text-[11px] gv-text-muted">
+          <p className="text-body gv-text-muted">
             GeneVenn 2.0 performs zero analytics or telemetry. Citations, GitHub stars/forks, and Zenodo DOIs are how community impact is measured.
           </p>
         </div>

@@ -13,12 +13,12 @@ export interface AllViewsPlan {
   note: string | null;
 }
 
-export const INPUT_CARD_MIN_WIDTH = 195;
+export const INPUT_CARD_MIN_WIDTH = 220;
 export const INPUT_CARD_MAX_WIDTH = 400;
 
 /**
  * Compute an optimal compact card width (px) from the longest gene token/line
- * and set name length, clamped cleanly between 195px and 400px.
+ * and set name length, clamped to the compact card bounds.
  */
 export function computeInputCardWidth(
   input: Pick<GeneSetInput, 'name' | 'rawText' | 'uploadedText'>,
@@ -47,7 +47,7 @@ export function computeInputCardWidth(
   // Monospace gene width (~8.4px/char + inner padding & scrollbar gutter)
   const tokenBasis = maxTokenLen > 0 ? Math.round(maxTokenLen * 8.4 + 98) : INPUT_CARD_MIN_WIDTH;
   // Title header width (~7.8px/char + swatch + letter + remove chrome)
-  const nameBasis = nameLen > 0 ? Math.round(nameLen * 7.8 + 104) : INPUT_CARD_MIN_WIDTH;
+  const nameBasis = nameLen > 0 ? Math.round(nameLen * 7.8 + 88) : INPUT_CARD_MIN_WIDTH;
 
   const rawWidth = Math.max(INPUT_CARD_MIN_WIDTH, tokenBasis, nameBasis);
   return Math.max(INPUT_CARD_MIN_WIDTH, Math.min(INPUT_CARD_MAX_WIDTH, rawWidth));

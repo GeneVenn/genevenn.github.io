@@ -89,10 +89,10 @@ export const DegImporterModal: React.FC<DegImporterModalProps> = ({
       <div className="gv-surface border gv-border rounded-lg shadow-xl w-full max-w-xl overflow-hidden">
         <div className="flex items-center justify-between px-5 py-3.5 border-b gv-border">
           <div>
-            <h2 id="deg-modal-title" className="text-base font-semibold gv-text">
+            <h2 id="deg-modal-title" className="text-section tracking-tight font-semibold gv-text">
               Smart DEG Table Importer
             </h2>
-            <p className="text-xs gv-text-muted mt-0.5">
+            <p className="text-body gv-text-muted mt-0.5">
               {table.fileName} · {table.rows.length.toLocaleString()} rows × {table.headers.length} columns
             </p>
           </div>
@@ -139,7 +139,7 @@ export const DegImporterModal: React.FC<DegImporterModalProps> = ({
             </label>
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label htmlFor="deg-padj-col" className="block text-[11px] gv-text-muted mb-1">
+                <label htmlFor="deg-padj-col" className="block text-xs gv-text-muted mb-1">
                   padj / FDR Column
                 </label>
                 <select
@@ -158,7 +158,7 @@ export const DegImporterModal: React.FC<DegImporterModalProps> = ({
                 </select>
               </div>
               <div>
-                <label htmlFor="deg-padj-cut" className="block text-[11px] gv-text-muted mb-1">
+                <label htmlFor="deg-padj-cut" className="block text-xs gv-text-muted mb-1">
                   Max padj (≤)
                 </label>
                 <input
@@ -189,7 +189,7 @@ export const DegImporterModal: React.FC<DegImporterModalProps> = ({
             </label>
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label htmlFor="deg-lfc-col" className="block text-[11px] gv-text-muted mb-1">
+                <label htmlFor="deg-lfc-col" className="block text-xs gv-text-muted mb-1">
                   log2FC Column
                 </label>
                 <select
@@ -207,7 +207,7 @@ export const DegImporterModal: React.FC<DegImporterModalProps> = ({
                 </select>
               </div>
               <div>
-                <label htmlFor="deg-lfc-cut" className="block text-[11px] gv-text-muted mb-1">
+                <label htmlFor="deg-lfc-cut" className="block text-xs gv-text-muted mb-1">
                   Min |log2FC| (≥)
                 </label>
                 <input
@@ -235,14 +235,14 @@ export const DegImporterModal: React.FC<DegImporterModalProps> = ({
                 of {filtered.totalRows.toLocaleString()} rows
               </div>
               {log2FcCol && (
-                <div className="text-[11px] font-mono tabular-nums opacity-90">
+                <div className="text-sm font-mono tabular-nums opacity-90">
                   Up-regulated (&gt;0): {filtered.upGenes.length.toLocaleString()} · Down-regulated (&lt;0):{' '}
                   {filtered.downGenes.length.toLocaleString()}
                 </div>
               )}
             </div>
             {filtered.skippedNonNumeric > 0 && (
-              <span className="text-[11px] gv-text-muted">
+              <span className="text-xs gv-text-muted">
                 {filtered.skippedNonNumeric} NA/non-numeric rows skipped
               </span>
             )}

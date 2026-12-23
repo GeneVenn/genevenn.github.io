@@ -168,10 +168,10 @@ export const ExplorerSection: React.FC<ExplorerSectionProps> = ({
     >
       <div className="flex flex-wrap items-end justify-between gap-2.5 pb-3 border-b gv-border">
         <div>
-          <h2 id="explorer-heading" className="text-base sm:text-lg font-semibold gv-text tracking-tight">
+          <h2 id="explorer-heading" className="text-section font-semibold gv-text tracking-tight">
             Interactive Gene &amp; Region Explorer
           </h2>
-          <p className="text-xs gv-text-muted mt-0.5">
+          <p className="text-body gv-text-muted mt-0.5">
             Clicking any gene opens <span className="font-medium gv-text">{dbLabel}</span> ({spMeta.label}) in a new tab. No automatic lookups are ever performed.
           </p>
         </div>
@@ -344,7 +344,7 @@ export const ExplorerSection: React.FC<ExplorerSectionProps> = ({
             <button
               type="button"
               onClick={() => setViewMode('chips')}
-              className={`px-2 py-0.5 text-[11px] font-medium rounded ${
+              className={`px-2 py-0.5 text-xs font-medium rounded ${
                 viewMode === 'chips' ? 'gv-btn-primary' : 'gv-text-secondary gv-row-hover'
               }`}
             >
@@ -353,7 +353,7 @@ export const ExplorerSection: React.FC<ExplorerSectionProps> = ({
             <button
               type="button"
               onClick={() => setViewMode('table')}
-              className={`px-2 py-0.5 text-[11px] font-medium rounded ${
+              className={`px-2 py-0.5 text-xs font-medium rounded ${
                 viewMode === 'table' ? 'gv-btn-primary' : 'gv-text-secondary gv-row-hover'
               }`}
             >
@@ -376,7 +376,7 @@ export const ExplorerSection: React.FC<ExplorerSectionProps> = ({
               href={buildGeneOutboundUrl(gene, database, species)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-mono font-medium gv-surface-alt gv-text border rounded hover:border-current hover:gv-accent-soft transition-colors gv-ring"
+              className="inline-flex items-center gap-1 px-2 py-0.5 text-sm leading-relaxed font-mono font-medium gv-surface-alt gv-text border rounded hover:border-current hover:gv-accent-soft transition-colors gv-ring"
             >
               <span>{gene}</span>
               <ExternalLink className="w-2.5 h-2.5 gv-text-muted shrink-0" aria-hidden="true" />
@@ -385,7 +385,7 @@ export const ExplorerSection: React.FC<ExplorerSectionProps> = ({
         </div>
       ) : (
         <div className="max-h-72 overflow-y-auto border gv-border rounded-md">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full text-left border-collapse text-sm leading-relaxed">
             <caption className="sr-only">
               Genes in {activeRegionData.title} with set membership indicators and passive links to {dbLabel}.
             </caption>

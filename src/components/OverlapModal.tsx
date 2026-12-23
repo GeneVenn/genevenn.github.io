@@ -230,18 +230,18 @@ export const OverlapModal: React.FC<OverlapModalProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <h2
                 id="overlap-modal-title"
-                className="text-base font-semibold gv-text font-mono"
+                className="text-section tracking-tight font-semibold gv-text font-mono"
               >
                 {regionDetails.expression}
               </h2>
-              <span className="text-xs font-mono tabular-nums font-semibold gv-accent-soft border px-2 py-0.5 rounded">
+              <span className="text-sm font-mono tabular-nums font-semibold gv-accent-soft border px-2 py-0.5 rounded">
                 {regionDetails.genes.length.toLocaleString()} genes · {regionDetails.pct.toFixed(1)}% of union
               </span>
             </div>
-            <p className="text-xs gv-text-muted mt-1 truncate">{regionDetails.label}</p>
+            <p className="text-body gv-text-muted mt-1 truncate">{regionDetails.label}</p>
 
             {regionDetails.statBadge && (
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono tabular-nums gv-text-secondary">
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-mono tabular-nums gv-text-secondary">
                 <span>
                   Expected:{' '}
                   <strong className="gv-text">
@@ -316,7 +316,7 @@ export const OverlapModal: React.FC<OverlapModalProps> = ({
                 type="button"
                 aria-pressed={effectiveMode === 'exclusive'}
                 onClick={() => setMode('exclusive')}
-                className={`px-2.5 py-1 text-[11px] font-medium rounded transition-colors ${
+                className={`px-2.5 py-1 text-xs font-medium rounded transition-colors ${
                   effectiveMode === 'exclusive'
                     ? 'gv-btn-primary'
                     : 'gv-text-secondary gv-row-hover'
@@ -328,7 +328,7 @@ export const OverlapModal: React.FC<OverlapModalProps> = ({
                 type="button"
                 aria-pressed={effectiveMode === 'inclusive'}
                 onClick={() => setMode('inclusive')}
-                className={`px-2.5 py-1 text-[11px] font-medium rounded transition-colors ${
+                className={`px-2.5 py-1 text-xs font-medium rounded transition-colors ${
                   effectiveMode === 'inclusive'
                     ? 'gv-btn-primary'
                     : 'gv-text-secondary gv-row-hover'
@@ -342,7 +342,7 @@ export const OverlapModal: React.FC<OverlapModalProps> = ({
 
         {/* Gene List */}
         <div className="flex-1 overflow-y-auto px-5 py-3.5 space-y-2.5">
-          <div className="flex items-center justify-between text-[11px] gv-text-muted">
+          <div className="flex items-center justify-between text-xs gv-text-muted">
             <span>
               Showing <strong className="font-mono tabular-nums gv-text">{filteredGenes.length.toLocaleString()}</strong>{' '}
               matching genes
@@ -364,7 +364,7 @@ export const OverlapModal: React.FC<OverlapModalProps> = ({
                   href={buildGeneOutboundUrl(gene, database, species)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-mono font-medium gv-surface-alt gv-text border rounded hover:gv-accent-soft transition-colors gv-ring"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 text-sm leading-relaxed font-mono font-medium gv-surface-alt gv-text border rounded hover:gv-accent-soft transition-colors gv-ring"
                 >
                   <span>{gene}</span>
                   <ExternalLink className="w-2.5 h-2.5 gv-text-muted shrink-0" aria-hidden="true" />

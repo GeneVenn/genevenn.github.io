@@ -9,7 +9,7 @@ import React, { useRef, useState } from 'react';
 import { Trash2, Upload, X, FileUp, AlertCircle } from 'lucide-react';
 import type { GeneSetInput, ParsedGeneSet, ParsedTableData } from '../types';
 import { parseUploadedFile } from '../utils/parser';
-import { computeInputCardWidth } from '../utils/layoutHelpers';
+import { computeInputCardWidth, INPUT_CARD_MAX_WIDTH } from '../utils/layoutHelpers';
 
 interface InputsSectionProps {
   inputs: GeneSetInput[];
@@ -76,7 +76,7 @@ export const InputsSection: React.FC<InputsSectionProps> = ({
           <h1 id="inputs-heading" className="text-xl sm:text-2xl font-semibold gv-text tracking-tight">
             Input Gene Lists
           </h1>
-          <p className="text-xs sm:text-sm gv-text-muted mt-0.5">
+          <p className="text-body gv-text-muted mt-0.5">
             Paste gene symbols or drop <code className="font-mono gv-text">.txt</code>,{' '}
             <code className="font-mono gv-text">.csv</code>,{' '}
             <code className="font-mono gv-text">.tsv</code>, or{' '}
@@ -89,7 +89,7 @@ export const InputsSection: React.FC<InputsSectionProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Compact / Expanded Toggle */}
           <div
             role="group"
@@ -181,8 +181,8 @@ export const InputsSection: React.FC<InputsSectionProps> = ({
                 densityMode === 'compact'
                   ? {
                       flex: `1 1 ${autoWidth}px`,
-                      minWidth: '195px',
-                      maxWidth: '400px',
+                      minWidth: 0,
+                      maxWidth: INPUT_CARD_MAX_WIDTH,
                     }
                   : undefined
               }
@@ -199,7 +199,7 @@ export const InputsSection: React.FC<InputsSectionProps> = ({
                   void processFileForSet(input, file);
                 }
               }}
-              className={`border rounded-lg p-2.5 flex flex-col gap-2 transition-colors ${
+              className={`border rounded-lg p-2 flex flex-col gap-2 transition-colors ${
                 isDragOver
                   ? 'gv-accent-soft'
                   : isEmpty
@@ -208,7 +208,7 @@ export const InputsSection: React.FC<InputsSectionProps> = ({
               }`}
             >
               {/* Compact Card Header: Color Swatch + Letter + Editable Name + Remove */}
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 <label htmlFor={`color-${input.id}`} className="sr-only">
                   Choose color for set {input.letter}
                 </label>
@@ -232,7 +232,7 @@ export const InputsSection: React.FC<InputsSectionProps> = ({
                   value={input.name}
                   onChange={(e) => onUpdateInput(input.id, { name: e.target.value })}
                   placeholder={`Set ${input.letter}`}
-                  className="flex-1 min-w-0 px-1.5 py-0.5 text-xs sm:text-sm font-semibold gv-input border rounded"
+                  className="flex-1 min-w-0 px-1 py-0.5 text-xs font-semibold gv-input border rounded"
                 />
                 {inputs.length > 2 && (
                   <button
@@ -257,13 +257,13 @@ export const InputsSection: React.FC<InputsSectionProps> = ({
                   value={input.rawText}
                   onChange={(e) => onUpdateInput(input.id, { rawText: e.target.value })}
                   placeholder="Paste genes or drop file…"
-                  className="w-full px-2.5 py-2.5 text-xs font-mono gv-input border rounded-md resize-y leading-5"
+                  className="block w-full px-2 py-1.5 text-sm font-mono gv-input border rounded-md resize-y leading-relaxed"
                 />
               </div>
 
               {/* Merged File Indicator */}
               {input.uploadedFileName && (
-                <div className="flex items-center justify-between gap-1.5 px-2 py-1 text-[11px] gv-accent-soft border rounded">
+                <div className="flex items-center justify-between gap-1.5 px-2 py-1 text-xs gv-accent-soft border rounded">
                   <div className="flex items-center gap-1 min-w-0">
                     <FileUp className="w-3 h-3 shrink-0" aria-hidden="true" />
                     <span className="truncate">
@@ -287,7 +287,7 @@ export const InputsSection: React.FC<InputsSectionProps> = ({
               )}
 
               {/* Compact Bottom Controls + Concise Quality / Empty Badge */}
-              <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
+              <div className="@container flex flex-wrap items-center justify-between gap-0.5 pt-0.5">
                 <div className="flex items-center gap-1">
                   <input
                     ref={(el) => {
@@ -306,9 +306,9 @@ export const InputsSection: React.FC<InputsSectionProps> = ({
                   <button
                     type="button"
                     onClick={() => fileRefs.current[input.id]?.click()}
-                    className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium gv-btn-secondary border rounded transition-colors whitespace-nowrap gv-ring"
+                    className="inline-flex items-center gap-1 px-1 @min-[260px]:px-1.5 py-1 text-xs font-medium gv-btn-secondary border rounded transition-colors whitespace-nowrap gv-ring"
                   >
-                    <Upload className="w-3 h-3" aria-hidden="true" />
+                    <Upload className="hidden @min-[260px]:block w-3 h-3" aria-hidden="true" />
                     Upload / Merge
                   </button>
                   <button
@@ -320,15 +320,18 @@ export const InputsSection: React.FC<InputsSectionProps> = ({
                         uploadedFileName: undefined,
                       })
                     }
-                    className="px-1.5 py-1 text-[11px] font-medium gv-text-muted hover:gv-text gv-row-hover rounded transition-colors gv-ring"
+                    aria-label={`Clear ${input.name}`}
+                    title={`Clear ${input.name}`}
+                    className="px-1 @min-[260px]:px-1.5 py-1 text-xs font-medium gv-text-muted hover:gv-text gv-row-hover rounded transition-colors gv-ring"
                   >
-                    Clear
+                    <Trash2 className="w-4 h-4 @min-[260px]:hidden" aria-hidden="true" />
+                    <span className="hidden @min-[260px]:inline">Clear</span>
                   </button>
                 </div>
 
                 <span
                   aria-live="polite"
-                  className={`inline-flex items-center px-2 py-0.5 text-[11px] font-mono tabular-nums font-medium rounded-full border whitespace-nowrap ${
+                  className={`inline-flex items-center max-w-full px-1 @min-[260px]:px-1.5 py-0.5 text-[12px] @min-[260px]:text-xs tabular-nums font-medium rounded-full border ${
                     isEmpty
                       ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-100 border-amber-300 dark:border-amber-700'
                       : 'gv-surface-alt gv-text-secondary'

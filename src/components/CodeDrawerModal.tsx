@@ -75,10 +75,10 @@ export const CodeDrawerModal: React.FC<CodeDrawerModalProps> = ({
       <div className="w-full max-w-2xl gv-surface h-full shadow-2xl flex flex-col border-l gv-border">
         <div className="px-5 py-4 border-b gv-border flex items-center justify-between gap-3">
           <div>
-            <h2 id="code-drawer-title" className="text-base font-semibold gv-text">
+            <h2 id="code-drawer-title" className="text-section tracking-tight font-semibold gv-text">
               Reproducible Analysis Code
             </h2>
-            <p className="text-xs gv-text-muted mt-0.5">
+            <p className="text-body gv-text-muted mt-0.5">
               Generated locally from your active sets ({analysis.sets.length} sets, N = {analysis.background.effectiveN.toLocaleString()}).
             </p>
           </div>
@@ -139,7 +139,7 @@ export const CodeDrawerModal: React.FC<CodeDrawerModalProps> = ({
         </div>
 
         <div className="flex-1 overflow-auto p-5 bg-slate-950 text-slate-100">
-          <pre className="text-xs font-mono leading-relaxed whitespace-pre">
+          <pre className="text-sm font-mono leading-relaxed whitespace-pre">
             <code>{code}</code>
           </pre>
         </div>

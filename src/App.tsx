@@ -718,7 +718,7 @@ export default function App() {
           {notice && (
             <div
               role={notice.kind === 'error' ? 'alert' : 'status'}
-              className={`px-3.5 py-2.5 text-xs rounded-lg border flex items-center justify-between gap-3 no-print ${
+              className={`px-3.5 py-2.5 text-body rounded-lg border flex items-center justify-between gap-3 no-print ${
                 notice.kind === 'error'
                   ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-300 dark:border-rose-700 text-rose-900 dark:text-rose-100'
                   : notice.kind === 'warning'
@@ -806,7 +806,7 @@ export default function App() {
 
         {/* Clean Plain-Text Attribution Footer */}
         <footer className="mt-8 border-t gv-border gv-surface py-5 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-6xl mx-auto space-y-2 text-sm leading-relaxed gv-text-secondary [overflow-wrap:anywhere]">
+          <div className="max-w-6xl mx-auto space-y-2 text-body gv-text-secondary [overflow-wrap:anywhere]">
             <p className="gv-text">
               {LICENSE_NOTICE}{' '}
               <a
