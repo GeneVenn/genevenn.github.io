@@ -2,7 +2,7 @@
 
 **GeneVenn 2.0** is a client-side bioinformatics tool for gene set overlap analysis. **Vijayaraj Nagarajan** and **Rachel R. Caspi** developed it at the Laboratory of Immunology, National Eye Institute, National Institutes of Health, Bethesda, MD, USA, as an update to the 2007 GeneVenn web application. All parsing, set algebra, statistical testing, clustering, figure rendering, and file export run locally with no backend server.
 
-Live deployment: `https://genevenn.github.io/`
+Live deployment: [https://genevenn.github.io/](https://genevenn.github.io/)
 
 ## System Architecture
 
@@ -49,11 +49,11 @@ You can run **GeneVenn 2.0** offline on a laptop, workstation, or air-gapped mac
 
 The built app links to these self-contained guides via `./guides/...`; in the source tree they live in `public/guides/`:
 
-- Method 1: Pre-built genevenn2-dist.zip + Python (No Node, No Admin) — `./guides/genevenn2-offline-python-guide-method1.html`
-- Method 2: Source + Conda/Mamba + Node 24 LTS — `./guides/genevenn2-offline-conda-guide-method2.html`
-- Method 3: Source + nvm / Portable Node ZIP — `./guides/genevenn2-offline-nvm-guide-method3.html`
-- Method 4: Podman / Docker Container (with HTTP CSP check) — `./guides/genevenn2-offline-container-guide-method4.html`
-- Method 5: CLI & Local stdio MCP Server (ChatGPT Desktop, Codex, Claude, Cursor, VS Code) — `./guides/genevenn2-offline-cli-mcp-guide-method5.html`
+- Method 1: Pre-built genevenn2-dist.zip + Python (No Node, No Admin) — [`./guides/genevenn2-offline-python-guide-method1.html`](https://genevenn.github.io/guides/genevenn2-offline-python-guide-method1.html)
+- Method 2: Source + Conda/Mamba + Node 24 LTS — [`./guides/genevenn2-offline-conda-guide-method2.html`](https://genevenn.github.io/guides/genevenn2-offline-conda-guide-method2.html)
+- Method 3: Source + nvm / Portable Node ZIP — [`./guides/genevenn2-offline-nvm-guide-method3.html`](https://genevenn.github.io/guides/genevenn2-offline-nvm-guide-method3.html)
+- Method 4: Podman / Docker Container (with HTTP CSP check) — [`./guides/genevenn2-offline-container-guide-method4.html`](https://genevenn.github.io/guides/genevenn2-offline-container-guide-method4.html)
+- Method 5: CLI & Local stdio MCP Server (ChatGPT Desktop, Codex, Claude, Cursor, VS Code) — [`./guides/genevenn2-offline-cli-mcp-guide-method5.html`](https://genevenn.github.io/guides/genevenn2-offline-cli-mcp-guide-method5.html)
 
 ### Comparison of Local Methods
 
@@ -84,7 +84,7 @@ cd genevenn2-dist
 py -3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-3. Open **`http://127.0.0.1:8000`** in a browser.
+3. Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** in a browser.
 4. **Stop / Update / Remove:** Press `Ctrl+C` to stop; replace the unzipped folder to update; delete `genevenn2-dist` to remove.
 
 ---
@@ -115,11 +115,11 @@ npx vitest run
 npx vite preview --host 127.0.0.1 --port 4173
 ```
 
-Open **`http://127.0.0.1:4173`**.
+Open **[http://127.0.0.1:4173](http://127.0.0.1:4173)**.
 - For active development, run `npm run dev -- --host 127.0.0.1` and check changes with `npm run lint && npm run build && npx vitest run`.
 - **Stop / Update / Remove:** Press `Ctrl+C` to stop; run `git pull && npm ci && npm run build` to update; delete the repository folder (and optionally `conda env remove -n genevenn`) to remove.
 
-Because `vite.config.ts` sets `base: './'`, the static files in `dist/` work identically at `https://genevenn.github.io/`, under a subpath such as `https://<org>.github.io/genevenn2/`, or on any local static server.
+Because `vite.config.ts` sets `base: './'`, the static files in `dist/` work identically at [https://genevenn.github.io/](https://genevenn.github.io/), under a subpath such as `https://<org>.github.io/genevenn2/`, or on any local static server.
 
 ---
 
@@ -141,7 +141,7 @@ podman build -t genevenn2:local .
 podman run --rm -p 127.0.0.1:8080:8080 genevenn2:local
 ```
 
-Open **`http://127.0.0.1:8080`**. Verify the actual HTTP CSP headers:
+Open **[http://127.0.0.1:8080](http://127.0.0.1:8080)**. Verify the actual HTTP CSP headers:
 ```bash
 curl -I http://127.0.0.1:8080/
 curl -I http://127.0.0.1:8080/guides/genevenn2-offline-container-guide-method4.html
@@ -174,7 +174,7 @@ docker run --rm -p 127.0.0.1:8080:8080 genevenn2:local
 
 GeneVenn 2.0 provides three local programmatic interfaces sharing the same core TypeScript modules (`parser.ts`, `stats.ts`, `clustering.ts`, `shareLink.ts`, `svgRenderer.ts`):
 
-1. **Static `llms.txt` + `#gv2=` Deep Links** (`https://genevenn.github.io/llms.txt`)
+1. **Static `llms.txt` + `#gv2=` Deep Links** ([https://genevenn.github.io/llms.txt](https://genevenn.github.io/llms.txt))
 2. **Local CLI (`cli/dist/index.js`)** for shell scripts, Snakemake, and Nextflow
 3. **Local `stdio` MCP Server (`mcp/dist/server.js`)** for Claude Desktop, Cursor, Gemini CLI, and VS Code
 
@@ -360,7 +360,7 @@ See [official OpenAI MCP setup documentation](https://learn.chatgpt.com/docs/ext
 
 ### Using `llms.txt` and `#hash` Deep Links Without Installing Anything
 
-- Reference **`https://genevenn.github.io/llms.txt`** to provide an LLM with the exact `#gv2=` schema, statistical formulas, and CLI/MCP reference.
+- Reference **[https://genevenn.github.io/llms.txt](https://genevenn.github.io/llms.txt)** to provide an LLM with the exact `#gv2=` schema, statistical formulas, and CLI/MCP reference.
 - Generate browser deep links directly from **Python** (`pip install lzstring`) or **JavaScript** (`lz-string`):
 
 **Python (`lzstring`):**
@@ -426,6 +426,6 @@ const url = 'https://genevenn.github.io/#gv2=' + LZString.compressToEncodedURICo
 
 GeneVenn 2.0 — Vijayaraj Nagarajan and Rachel R. Caspi. Laboratory of Immunology, National Eye Institute, National Institutes of Health, Bethesda, MD, USA. [Software citation](./CITATION.cff) · [GeneVenn 2.0](https://genevenn.github.io/)
 
-Original GeneVenn: Pirooznia M, Nagarajan V, Deng Y. Bioinformation. 2007;1(10):420–422. doi:10.6026/97320630001420 (PMID: 17597932).
+Original GeneVenn: Pirooznia M, Nagarajan V, Deng Y. Bioinformation. 2007;1(10):420–422. [doi:10.6026/97320630001420](https://doi.org/10.6026/97320630001420) ([PMID: 17597932](https://pubmed.ncbi.nlm.nih.gov/17597932/)).
 
 License: CC0 1.0 Universal / U.S. Public Domain (17 U.S.C. § 105) — free for academic, non-commercial, and public use (original 2007 USM release: GNU GPL). [Full license](./LICENSE)
